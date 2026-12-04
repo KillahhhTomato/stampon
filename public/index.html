@@ -205,29 +205,6 @@ details.tr summary{font-size:15px;font-weight:700;cursor:pointer;padding:4px 0;c
 .prow{flex-wrap:wrap;column-gap:18px;row-gap:8px}
 .prow .pg{display:flex;align-items:center;gap:8px}
 .prow .pg label{width:auto;flex:none}
-/* ---- public extras: welcome / coach / toast ---- */
-#wel{position:fixed;inset:0;z-index:40;background:var(--bg);overflow-y:auto;display:none;padding:calc(14px + env(safe-area-inset-top,0px)) 16px calc(24px + env(safe-area-inset-bottom,0px))}
-#wel.open{display:block}
-.wcard{max-width:460px;margin:0 auto;text-align:center}
-.wlang{display:flex;justify-content:flex-end;gap:6px;margin-bottom:4px}
-.wlang button{border:1px solid var(--line);background:var(--paper);color:var(--sub);border-radius:999px;font:inherit;font-size:12px;font-weight:700;padding:5px 12px}
-.wlang button.on{background:var(--ink);color:var(--paper);border-color:var(--ink)}
-.wlogo{width:84px;height:84px;border-radius:20px;margin:10px auto 6px;display:block;box-shadow:0 2px 10px rgba(30,40,80,.18)}
-.wcard h1{font-size:34px;font-weight:900;margin:4px 0 2px;letter-spacing:.01em}
-.wtag{font-size:15px;line-height:1.7;margin:4px 0 16px;color:var(--ink);font-weight:700}
-.wsteps{list-style:none;padding:0;margin:0 0 14px;text-align:left}
-.wsteps li{background:var(--paper);border-radius:16px;padding:12px 14px;margin-bottom:8px;display:flex;gap:12px;align-items:center;box-shadow:0 1px 0 var(--line)}
-.wsteps li>b{flex:none;width:26px;height:26px;border-radius:50%;background:var(--ink);color:var(--paper);display:flex;align-items:center;justify-content:center;font-size:13px}
-.wsteps li>div{flex:1;font-size:14px;line-height:1.55}
-.wsteps .coll{flex:none;display:flex;gap:4px;--sz:34px;flex-wrap:nowrap}
-.wsteps .coll .slot{width:34px;flex:none;pointer-events:none;animation:none}
-.wnote{font-size:12.5px;color:var(--sub);line-height:1.7;margin:6px 4px 14px}
-.wguide{display:inline-block;margin-top:12px;color:var(--ink);font-size:13px;font-weight:700}
-.wfoot{font-size:11.5px;color:var(--sub);margin:14px 0 0;line-height:1.6}
-#coach{display:none;align-items:center;gap:8px;background:var(--paper);border:1px solid #e3b23c;border-radius:12px;padding:8px 10px;margin-bottom:6px;font-size:12.5px;color:var(--ink);line-height:1.5}
-#coach span{flex:1}#coach button{border:0;background:none;color:var(--ink);font-size:16px;cursor:pointer}
-#toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--paper);padding:10px 16px;border-radius:999px;font-size:13px;font-weight:700;z-index:60;display:none;max-width:86vw;text-align:center}
-.guidelink{display:block;text-align:center;text-decoration:none;margin-bottom:8px;box-sizing:border-box}
 </style>
 </head>
 <body>
@@ -290,8 +267,6 @@ function applyLang(){
   document.querySelectorAll("[aria-label]").forEach(function(e){var o=e.getAttribute("data-ja")||e.getAttribute("aria-label");if(EN[o]!==undefined){e.setAttribute("data-ja",o);e.setAttribute("aria-label",en?EN[o]:o)}});
   document.documentElement.lang=en?"en":"ja";
 }
-var FRESH=(function(){try{return !localStorage.getItem("sticker-calendar-v2")&&!localStorage.getItem("sticker-calendar-v1")}catch(e){return false}})();
-var FIRST=FRESH&&!/#migrate=|#import/.test(location.hash);
 var KEY="sticker-calendar-v2", S={cats:JSON.parse(JSON.stringify(DEF)),days:{}};
 try{
   var raw=localStorage.getItem(KEY);
@@ -312,7 +287,6 @@ function norm(){
   if(!S.alc2){S.cats.forEach(function(c){if(c.kind=="alcohol")for(var k in S.days){var o=S.days[k][c.id];if(o){if(o.v==4)o.v=5;else if(o.v==5)o.v=4}}});S.alc2=true}
   if(!S.lv4){S.cats.forEach(function(c){if(c.kind=="level")for(var k in S.days){var o=S.days[k][c.id];if(o)o.v++}});S.lv4=true}
   S.cats.forEach(function(c){if(c.id=="gold"&&c.name=="お通じ")c.name="GUTヘルス";if(c.shape===undefined){if(c.id=="red")c.shape="drop";if(c.id=="med")c.shape="patch";if(c.id=="gold")c.shape="tri";if(c.id=="green")c.shape="heart"}})}
-if(FRESH){S.cats=[{id:"mood",name:"睡眠",color:"#4a8fe0",kind:"pillow",show:true},{id:"ex",name:"エクササイズ",color:"#ee8a3c",kind:"sport",show:true},{id:"well",name:"よくできました",color:"#e65f9a",kind:"hanamaru",show:true}]}
 norm();
 var DOC=null, tm=null;
 var SYI={ok:'<svg viewBox="0 0 24 24"><path d="M7 18.5h10.5a4 4 0 0 0 .6-7.95A6 6 0 0 0 6.6 9.2 4.7 4.7 0 0 0 7 18.5Z"/><path d="m9.6 13.4 1.8 1.8 3.4-3.6"/></svg>',dev:'<svg viewBox="0 0 24 24"><rect x="7" y="3" width="10" height="18" rx="2.5"/><path d="M11 17.5h2"/></svg>',busy:'<svg viewBox="0 0 24 24"><path d="M7 18.5h10.5a4 4 0 0 0 .6-7.95A6 6 0 0 0 6.6 9.2 4.7 4.7 0 0 0 7 18.5Z" stroke-dasharray="2.5 2.5"/></svg>'},SYT=null;
@@ -618,75 +592,6 @@ render();applyLang();autoBackup();checkBanner();checkRem();
 setSync(T("端末に保存"));
 try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
 if("serviceWorker" in navigator)window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){})});
-/* ===== StamPON public extras: welcome, coach, guide link, migration receiver ===== */
-(function(){
-var W=function(ja,en){return L()=="en"?en:ja};
-function toast(t){var e=document.getElementById("toast");if(!e){e=document.createElement("div");e.id="toast";document.body.appendChild(e)}e.textContent=t;e.style.display="block";clearTimeout(e._t);e._t=setTimeout(function(){e.style.display="none"},3600)}
-window.stToast=toast;
-/* guide link in settings */
-function updGuide(){var a=document.getElementById("guideLink"),d=document.getElementById("done2");if(!d)return;
-  if(!a){a=document.createElement("a");a.id="guideLink";a.className="btn alt guidelink";a.href="guide.html";d.parentNode.insertBefore(a,d)}
-  a.textContent=W("使い方・よくある質問","Guide & FAQ")}
-var _os=openSet;openSet=function(){_os.apply(this,arguments);updGuide()};
-/* ---------- welcome ---------- */
-function stepVisual(kind){var c={id:"w1",name:"",color:"#e65f9a",kind:kind,show:true},h="";
-  function one(v){var r={};r[c.id]={v:v,m:""};return slot(c,r).replace("<button","<span").replace("</button>","</span>")}
-  return {c:c,one:one}}
-function welHTML(){
-  var h=stepVisual("hanamaru"),p=stepVisual("pillow");p.c.color="#4a8fe0";p.c.kind="pillow";
-  var e=function(){return slot(h.c,{}).replace("<button","<span").replace("</button>","</span>")};
-  var rowA='<div class="coll">'+e()+'<span style="align-self:center;color:var(--sub)">&rarr;</span>'+h.one(1)+'</div>';
-  var rowB='<div class="coll">'+[1,2,3,4].map(function(v){var r={};r[p.c.id]={v:v,m:""};return slot(p.c,r).replace("<button","<span").replace("</button>","</span>")}).join("")+'</div>';
-  var rowC='<div class="coll"><span style="font-size:20px;font-weight:900;line-height:34px;width:34px;text-align:center">12</span></div>';
-  return '<div class="wcard"><div class="wlang"><button data-l="ja"'+(L()=="ja"?' class="on"':'')+'>日本語</button><button data-l="en"'+(L()=="en"?' class="on"':'')+'>English</button></div>'
-   +'<img class="wlogo" src="icon-192.png" alt="">'
-   +'<h1>StamPON</h1>'
-   +'<p class="wtag">'+W("毎日の小さな「できた」を、<br>スタンプで残そう。","Stamp your small daily wins,<br>one day at a time.")+'</p>'
-   +'<ol class="wsteps">'
-   +'<li><b>1</b><div>'+W("マスの丸をタップすると、スタンプが押せます。","Tap a circle in a day to stamp it.")+'</div>'+rowA+'</li>'
-   +'<li><b>2</b><div>'+W("もう一度タップすると、濃さや種類が変わります。","Tap again to change the shade or the stamp.")+'</div>'+rowB+'</li>'
-   +'<li><b>3</b><div>'+W("日付の数字をタップすると、メモも残せます。","Tap the date number to add a note.")+'</div>'+rowC+'</li></ol>'
-   +'<p class="wnote">'+W("まずは「睡眠・運動・よくできました」の3つで始めます。カテゴリは、右上の歯車(設定)でいつでも追加・変更できます。","You start with three categories: Sleep, Exercise and Well done. Add or change categories anytime from the gear (settings) at the top right.")+'</p>'
-   +'<button class="btn" id="welGo">'+W("はじめる","Get started")+'</button>'
-   +'<a class="wguide" href="guide.html">'+W("くわしい使い方を見る","See the full guide")+'</a>'
-   +'<p class="wfoot">'+W("記録は、この端末のブラウザの中だけに保存されます。<br>設定の「データを書き出す」で、バックアップが取れます。","Your records stay in this device's browser only.<br>Use “Export data” in settings to back up.")+'</p></div>'}
-function starterCats(){var en=L()=="en";return [
- {id:"mood",name:en?"Sleep":"睡眠",color:"#4a8fe0",kind:"pillow",show:true},
- {id:"ex",name:en?"Exercise":"エクササイズ",color:"#ee8a3c",kind:"sport",show:true},
- {id:"well",name:en?"Well done":"よくできました",color:"#e65f9a",kind:"hanamaru",show:true}]}
-window.starterCats=starterCats;
-function openWelcome(){var w=document.getElementById("wel");if(!w){w=document.createElement("div");w.id="wel";document.body.appendChild(w);
-  w.addEventListener("click",function(e){var l=e.target.closest("[data-l]");if(l){S.lang=l.dataset.l;w.innerHTML=welHTML();return}
-    if(e.target.closest("#welGo")){S.cats=starterCats();S.firstRun=Date.now();save();w.classList.remove("open");applyLang();render();coachShow()}})}
-  w.innerHTML=welHTML();w.classList.add("open");w.scrollTop=0}
-/* ---------- coach ---------- */
-function hasStamp(){for(var k in S.days){for(var i in S.days[k]){var o=S.days[k][i];if(o&&o.v>0)return true}}return false}
-function coachShow(){if(S.coachDone||hasStamp())return;var b=document.getElementById("coach");if(!b){b=document.createElement("div");b.id="coach";document.getElementById("bk").parentNode.insertBefore(b,document.getElementById("bk"))}
-  b.innerHTML='<span>'+W("今日のマスの丸をタップして、最初のスタンプを押してみましょう。","Tap a circle in today's cell to place your first stamp.")+'</span><button aria-label="Close">×</button>';b.style.display="flex";
-  b.querySelector("button").onclick=function(){S.coachDone=true;save();b.style.display="none";try{fit()}catch(e){}};try{fit()}catch(e){}}
-var _r=render;render=function(){_r.apply(this,arguments);var b=document.getElementById("coach");if(b&&b.style.display!="none"&&hasStamp()){S.coachDone=true;save();b.style.display="none";try{fit()}catch(e){}}};
-/* ---------- migration receiver ---------- */
-function b64u(s){s=s.replace(/-/g,"+").replace(/_/g,"/");while(s.length%4)s+="=";var b=atob(s),a=new Uint8Array(b.length);for(var i=0;i<b.length;i++)a[i]=b.charCodeAt(i);return a}
-function decodeP(p){var t=p.slice(0,2),bytes=b64u(p.slice(2));
-  if(t=="g."){var r=new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream("gzip")));return r.text().then(JSON.parse)}
-  return Promise.resolve(JSON.parse(new TextDecoder().decode(bytes)))}
-function stampDays(d){var n=0;for(var k in d.days){var r=d.days[k];for(var i in r){if(r[i]&&(r[i].v>0||r[i].m)){n++;break}}}return n}
-function cleanHash(){try{history.replaceState(null,"",location.pathname+location.search)}catch(e){}}
-function handleHash(){var h=location.hash,m=h.match(/^#migrate=(.+)$/);
-  if(/^#import/.test(h)){cleanHash();openSet();var b=document.getElementById("imp");if(b)b.click();toast(W("書き出したテキストを貼り付けて、読み込んでください","Paste the exported text and import it"));return}
-  if(!m)return;
-  decodeP(m[1]).then(function(d){if(!d||!d.cats||!d.days)throw 0;
-    var nOld=stampDays(d),nCur=stampDays(S);
-    askConfirm(W("旧版の記録を引っ越しますか?","Move your records from the old version?"),
-      W("旧版の記録(スタンプを押した日: "+nOld+"日)をここに読み込みます。","Load your records from the old version (days with stamps: "+nOld+").")+(nCur?W(" いま、ここにある記録("+nCur+"日分)は置き換わります。直前の状態は、自動バックアップから戻せます。"," The records here ("+nCur+" days) will be replaced; the current state is kept in the automatic backups."):""),
-      W("引っ越す","Move"),function(){document.getElementById("cfNo").removeEventListener("click",onNo);snapNow(W("お引越し前","Before moving"));S=d;norm();save();cleanHash();applyLang();render();toast(W("お引越しが完了しました","Move complete"))});
-    var onNo=function(){document.getElementById("cfNo").removeEventListener("click",onNo);cleanHash();if(typeof FRESH!=="undefined"&&FRESH&&!hasStamp())openWelcome()};
-    document.getElementById("cfNo").addEventListener("click",onNo);
-  }).catch(function(){cleanHash();askConfirm(W("読み込めませんでした","Could not read the data"),W("旧ページの「書き出し」で記録のテキストをコピーし、こちらの設定の「データを読み込む」に貼り付けてください。","Copy your data with “Export” on the old page, then paste it with “Import” in settings here."),"OK",function(){})})}
-/* start */
-if(typeof FIRST!=="undefined"&&FIRST){openWelcome()}else if(/^#(migrate=|import)/.test(location.hash)){handleHash()}else{coachShow()}
-})();
-
 </script>
 </body>
 </html>
