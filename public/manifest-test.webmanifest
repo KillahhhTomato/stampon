@@ -1,0 +1,1 @@
+{"name": "StamPON_TEST", "short_name": "StamPON_TEST", "lang": "ja", "start_url": "./", "scope": "./", "display": "standalone", "background_color": "#000a13", "theme_color": "#161310", "icons": [{"src": "icon-192-test.png", "sizes": "192x192", "type": "image/png"}, {"src": "icon-512-test.png", "sizes": "512x512", "type": "image/png"}]}
