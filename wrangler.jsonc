@@ -12,5 +12,14 @@
       "database_name": "stampon-db",
       "database_id": "07a63055-ebe9-4395-beb1-acba5534f04f"
     }
-  ]
+  ],
+  // Preview builds (dev branch etc.) use a separate test database
+  "previews": {
+    "d1_databases": [
+      {
+        "binding": "DB",
+        "database_id": "5948822c-8ddb-469d-8365-6f9fb9f54805"
+      }
+    ]
+  }
 }
