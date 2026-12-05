@@ -1,7 +1,16 @@
 {
   "name": "stampon",
+  "main": "src/worker.js",
   "compatibility_date": "2026-12-01",
   "assets": {
-    "directory": "./public"
-  }
+    "directory": "./public",
+    "binding": "ASSETS"
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "stampon-db",
+      "database_id": "07a63055-ebe9-4395-beb1-acba5534f04f"
+    }
+  ]
 }

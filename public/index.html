@@ -219,7 +219,7 @@ details.tr summary{font-size:15px;font-weight:700;cursor:pointer;padding:4px 0;c
   
 </main>
 <div class="scrim" id="scrim"><div class="sheet" role="dialog" aria-modal="true"><h2 id="sheetTitle"></h2><div id="rows"></div><button class="btn alt" id="undo2">↩ 元に戻す</button><button class="btn" id="done">閉じる</button></div></div>
-<div class="scrim" id="scrim2"><div class="sheet" role="dialog" aria-modal="true"><h2>カテゴリ設定(最大8つ)</h2><p class="hint" style="text-align:left;margin:0 0 12px">マスの丸をタップでスタンプを押す(濃さや種類はタップで切り替え)。日付の数字をタップでメモ。上のラベルで表示のオン/オフ。</p><div class="row prow"><span class="pg"><label>言語 / Language</label><select id="lang" aria-label="Language"><option value="auto">Auto</option><option value="ja">日本語</option><option value="en">English</option></select></span><span class="pg"><label>週の始まり</label><select id="wks" aria-label="週の始まり"><option value="0">日曜日</option><option value="1">月曜日</option></select></span></div><div class="row"><label style="width:auto">表示テーマ</label><select id="theme" aria-label="表示テーマ"><option value="auto">自動(端末に合わせる)</option><option value="light">ライト</option><option value="dark">ダーク</option></select></div><div id="srows"></div><button class="btn alt" id="add"></button><div id="trashBox"></div><div id="bkBox"></div><div style="margin-top:12px"><div class="row" style="flex-wrap:nowrap"><button class="btn alt" id="exp" style="flex:1">データを書き出す</button><button class="btn alt" id="imp" style="flex:1">データを読み込む</button></div><textarea id="io" aria-label="バックアップデータ" style="display:none;width:100%;height:120px;font-size:12px;margin-bottom:8px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:8px"></textarea><button class="btn alt" id="ioDo" style="display:none;margin-bottom:12px">この内容で読み込む</button></div><button class="btn" id="done2">閉じる</button><button class="btn alt" id="rst" style="color:#d6336c;margin-top:56px">全データをリセット</button></div></div>
+<div class="scrim" id="scrim2"><div class="sheet" role="dialog" aria-modal="true"><h2>カテゴリ設定(最大8つ)</h2><p class="hint" style="text-align:left;margin:0 0 12px">マスの丸をタップでスタンプを押す(濃さや種類はタップで切り替え)。日付の数字をタップでメモ。上のラベルで表示のオン/オフ。</p><div class="row prow"><span class="pg"><label>言語 / Language</label><select id="lang" aria-label="Language"><option value="auto">Auto</option><option value="ja">日本語</option><option value="en">English</option></select></span><span class="pg"><label>週の始まり</label><select id="wks" aria-label="週の始まり"><option value="0">日曜日</option><option value="1">月曜日</option></select></span></div><div class="row"><label style="width:auto">表示テーマ</label><select id="theme" aria-label="表示テーマ"><option value="auto">自動(端末に合わせる)</option><option value="light">ライト</option><option value="dark">ダーク</option></select></div><div id="srows"></div><button class="btn alt" id="add"></button><div id="trashBox"></div><div id="bkBox"></div><div id="cloudBox"></div><div style="margin-top:12px"><div class="row" style="flex-wrap:nowrap"><button class="btn alt" id="exp" style="flex:1">データを書き出す</button><button class="btn alt" id="imp" style="flex:1">データを読み込む</button></div><textarea id="io" aria-label="バックアップデータ" style="display:none;width:100%;height:120px;font-size:12px;margin-bottom:8px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:8px"></textarea><button class="btn alt" id="ioDo" style="display:none;margin-bottom:12px">この内容で読み込む</button></div><button class="btn" id="done2">閉じる</button><button class="btn alt" id="rst" style="color:#d6336c;margin-top:56px">全データをリセット</button></div></div>
 <div class="scrim" id="cf"><div class="sheet" role="alertdialog" aria-modal="true"><h2 id="cfT"></h2><p class="hint" id="cfP" style="text-align:left;margin:0 0 14px"></p><button class="btn" id="cfOk">削除</button><button class="btn alt" id="cfNo">キャンセル</button></div></div>
 <div class="rc" id="rc" role="dialog" aria-modal="true"><div class="rcin"><div class="rctop"><div class="rctab" id="rcTabs"><button data-t="c">ふりかえり</button><button data-t="d">くわしい記録</button></div><button class="rcx" id="rcX" aria-label="閉じる">×</button></div><div id="rcBody"></div></div></div>
 <script>
@@ -292,10 +292,20 @@ var DOC=null, tm=null;
 var SYI={ok:'<svg viewBox="0 0 24 24"><path d="M7 18.5h10.5a4 4 0 0 0 .6-7.95A6 6 0 0 0 6.6 9.2 4.7 4.7 0 0 0 7 18.5Z"/><path d="m9.6 13.4 1.8 1.8 3.4-3.6"/></svg>',dev:'<svg viewBox="0 0 24 24"><rect x="7" y="3" width="10" height="18" rx="2.5"/><path d="M11 17.5h2"/></svg>',busy:'<svg viewBox="0 0 24 24"><path d="M7 18.5h10.5a4 4 0 0 0 .6-7.95A6 6 0 0 0 6.6 9.2 4.7 4.7 0 0 0 7 18.5Z" stroke-dasharray="2.5 2.5"/></svg>'},SYT=null;
 function setSync(s){var e=document.getElementById("sync");if(!e)return;var k=s=="…"?"busy":s==T("☁ 保存済み")?"ok":s==T("この端末のみ保存")?"dev":"";
   e.className="sync"+(k?"":" warn");e.title=s=="…"?"":s;e.innerHTML=(k?SYI[k]:"")+'<span class="st">'+esc(s=="…"?"":s.replace(/^☁\s*/,""))+'</span>'}
+var NOFP={days:1,del:1,ct:1,view:1,lastExport:1,firstSeen:1,recapSeen:1},FP="";
+function fpNow(){var o={};for(var k in S)if(!NOFP[k])o[k]=S[k];return JSON.stringify(o)}
+function touch(k,id){var o=S.days[k]&&S.days[k][id],t=Date.now();if(o)o.t=t;else{S.del=S.del||{};S.del[k+"|"+id]=t}}
+function authNew(old){var t=Date.now(),del={},k,id;var od=(old&&old.del)||{};for(k in od)del[k]=od[k];var nd=S.del||{};for(k in nd)if(!del[k]||nd[k]>del[k])del[k]=nd[k];
+  for(k in S.days)for(id in S.days[k])S.days[k][id].t=t;
+  if(old&&old.days)for(k in old.days)for(id in old.days[k])if(!(S.days[k]&&S.days[k][id]))del[k+"|"+id]=t;
+  S.del=del;S.ct=t;FP=fpNow()}
 function save(){
+  var f=fpNow();if(f!==FP){FP=f;S.ct=Date.now()}
   try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}
+  if(typeof cloudKick=="function")cloudKick();
   if(DOC){clearTimeout(tm);setSync("…");tm=setTimeout(function(){DOC.set(JSON.parse(JSON.stringify(S))).then(function(){setSync(T("☁ 保存済み"))}).catch(function(){setSync(T("⚠ 同期できません"))})},600)}
 }
+FP=fpNow();
 var now=new Date(), Y=now.getFullYear(), M=now.getMonth(), openD=null;
 function WK0(){return S.wks==1?1:0}
 function sunOf(dt){var x=new Date(dt.getFullYear(),dt.getMonth(),dt.getDate());x.setDate(x.getDate()-((x.getDay()-WK0()+7)%7));return x}
@@ -365,7 +375,7 @@ function undo(){
   var rec=S.days[u[0]]=S.days[u[0]]||{}, o=rec[u[1]];
   if(u[2]>0){rec[u[1]]={v:u[2],m:o?o.m:""}}else if(o&&o.m){rec[u[1]]={v:0,m:o.m}}else delete rec[u[1]];
   if(!Object.keys(rec).length)delete S.days[u[0]];
-  save(); if(openD)openSheet(openD); render();
+  touch(u[0],u[1]);save(); if(openD)openSheet(openD); render();
 }
 function cycle(d,id){
   var k=key(d),c=C(S.cats.filter(function(x){return x.id==id})[0]), rec=S.days[k]=S.days[k]||{};
@@ -373,7 +383,7 @@ function cycle(d,id){
   UNDO.push([k,id,val(c,rec)]);if(UNDO.length>30)UNDO.shift();
   if(v){rec[id]={v:v,m:rec[id]?rec[id].m:""}}else if(rec[id]&&rec[id].m){rec[id]={v:0,m:rec[id].m}}else delete rec[id];
   if(!Object.keys(rec).length)delete S.days[k];
-  save();
+  touch(k,id);save();
 }
 $("grid").addEventListener("click",function(e){
   if(LPF){LPF=false;return}
@@ -403,7 +413,7 @@ $("rows").addEventListener("click",function(e){
 });
 $("rows").addEventListener("input",function(e){
   var id=e.target.dataset.m; if(!id)return;
-  var rec=S.days[key(openD)]; if(rec&&rec[id]){rec[id].m=e.target.value;save()}
+  var rec=S.days[key(openD)]; if(rec&&rec[id]){rec[id].m=e.target.value;rec[id].t=Date.now();save()}
 });
 $("done").onclick=closeSheet;
 $("scrim").addEventListener("click",function(e){if(e.target===this)closeSheet()});
@@ -419,7 +429,7 @@ function openSet(){
   var any=S.cats.some(function(c){return c.rem&&c.rem.on&&c.rem.days.length});
   rb.innerHTML=any?'<button class="btn alt" id="icsGo">'+T("リマインダーをカレンダーに追加")+'</button><p class="hint" style="text-align:left;margin:4px 0 8px">'+T("書き出したファイルを開くと、iPhoneの「カレンダー」に毎週のリマインダーとして登録され、アプリを閉じていても通知されます。時間や曜日を変えたら、もう一度追加してください(古い予定はカレンダー側で削除)。")+'</p>':"";
   $("add").textContent=T("＋ カテゴリを追加")+" ("+S.cats.length+"/"+MAX+")";
-  $("add").disabled=S.cats.length>=MAX;renderTrash();renderBackups();
+  $("add").disabled=S.cats.length>=MAX;renderTrash();renderBackups();if(typeof renderCloud=="function")renderCloud();
   $("theme").value=S.theme||"auto";$("wks").value=String(WK0());$("lang").value=S.lang||"auto";$("scrim2").classList.add("open");
 }
 $("gear").onclick=openSet;$("undo").onclick=undo;$("undo2").onclick=undo;
@@ -437,7 +447,7 @@ $("srows").addEventListener("input",function(e){
 });
 $("srows").addEventListener("change",function(e){
   var t=e.target;
-  if(t.dataset.sk!==undefined){var c=S.cats[+t.dataset.sk],old=c.kind;markHist(c);c.kind=t.value;var lim=c.hist&&c.hist.length?c.hist[c.hist.length-1].to:"";var isR=function(k){return k=="rating"||k=="pillow"};if(old!=c.kind&&((old=="weather"&&isR(c.kind))||(isR(old)&&c.kind=="weather"))){for(var k in S.days){if(k.slice(0,7)<=lim)continue;var o=S.days[k][c.id];if(o)o.v=Math.max(1,5-o.v)}}save()}
+  if(t.dataset.sk!==undefined){var c=S.cats[+t.dataset.sk],old=c.kind;markHist(c);c.kind=t.value;var lim=c.hist&&c.hist.length?c.hist[c.hist.length-1].to:"";var isR=function(k){return k=="rating"||k=="pillow"};if(old!=c.kind&&((old=="weather"&&isR(c.kind))||(isR(old)&&c.kind=="weather"))){for(var k in S.days){if(k.slice(0,7)<=lim)continue;var o=S.days[k][c.id];if(o){o.v=Math.max(1,5-o.v);o.t=Date.now()}}}save()}
   if(t.dataset.ss!==undefined){var c2=S.cats[+t.dataset.ss];markHist(c2);c2.shape=t.value;save()}
   if(t.dataset.rm!==undefined&&t.value){S.cats[+t.dataset.rm].rem.time=t.value;save()}
 });
@@ -472,10 +482,10 @@ function askConfirm(title,body,ok,fn){$("cfT").textContent=title;$("cfP").textCo
 $("cfOk").onclick=function(){$("cf").classList.remove("open");var f=cfFn;cfFn=null;if(f)f()};
 $("cfNo").onclick=function(){$("cf").classList.remove("open");cfFn=null};
 function askDelete(i){var c=S.cats[i];if(!c)return;askConfirm(T("カテゴリを削除しますか?"),c.name+" — "+T("記録は消えません。設定の「削除したカテゴリ」から復元できます。"),T("削除"),function(){S.trash=S.trash||[];S.trash.unshift(c);S.trash=S.trash.slice(0,20);S.cats.splice(i,1);save();openSet();render()})}
-$("trashBox").addEventListener("click",function(e){var tp=e.target.closest("[data-tp]");if(tp){var ix=+tp.dataset.tp,x=S.trash[ix];if(!x)return;askConfirm(T("完全に削除しますか?"),x.name+" — "+T("このカテゴリと、その記録がすべて消えます。消す前の状態は自動バックアップに保存されます。"),T("完全に削除"),function(){snapNow("完全削除前");S.trash.splice(ix,1);if(!S.cats.some(function(c){return c.id==x.id})&&!S.trash.some(function(c){return c.id==x.id})){for(var k in S.days){if(S.days[k][x.id]){delete S.days[k][x.id];if(!Object.keys(S.days[k]).length)delete S.days[k]}}}save();openSet();var d=document.querySelector("details.tr");if(d)d.open=true});return}
+$("trashBox").addEventListener("click",function(e){var tp=e.target.closest("[data-tp]");if(tp){var ix=+tp.dataset.tp,x=S.trash[ix];if(!x)return;askConfirm(T("完全に削除しますか?"),x.name+" — "+T("このカテゴリと、その記録がすべて消えます。消す前の状態は自動バックアップに保存されます。"),T("完全に削除"),function(){snapNow("完全削除前");S.trash.splice(ix,1);if(!S.cats.some(function(c){return c.id==x.id})&&!S.trash.some(function(c){return c.id==x.id})){for(var k in S.days){if(S.days[k][x.id]){delete S.days[k][x.id];S.del=S.del||{};S.del[k+"|"+x.id]=Date.now();if(!Object.keys(S.days[k]).length)delete S.days[k]}}}save();openSet();var d=document.querySelector("details.tr");if(d)d.open=true});return}
   var t=e.target.closest("[data-rs]");if(!t||S.cats.length>=MAX)return;var c=S.trash.splice(+t.dataset.rs,1)[0];S.cats.push(c);save();openSet();render()});
-$("bkBox").addEventListener("click",function(e){var t=e.target.closest("[data-bk]");if(!t)return;var x=bkLoad()[+t.dataset.bk];if(!x)return;askConfirm(T("この時点に戻しますか?"),fmt(x.at)+" — "+T("現在の内容は、戻す前に自動で保存されます。"),T("復元"),function(){snapNow("復元前");S=JSON.parse(x.d);norm();save();applyTheme();closeSet();render()})});
-$("rst").onclick=function(){askConfirm(T("すべてを初期状態に戻しますか?"),T("すべての記録と設定を消して、初めて使う人と同じ状態に戻します。直前の状態は、自動バックアップから復元できます。"),T("リセット"),function(){snapNow("リセット前");S={cats:JSON.parse(JSON.stringify(DEF)),days:{},lv4:true};norm();save();applyTheme();applyLang();closeSet();render()})};
+$("bkBox").addEventListener("click",function(e){var t=e.target.closest("[data-bk]");if(!t)return;var x=bkLoad()[+t.dataset.bk];if(!x)return;askConfirm(T("この時点に戻しますか?"),fmt(x.at)+" — "+T("現在の内容は、戻す前に自動で保存されます。"),T("復元"),function(){snapNow("復元前");var _o=S;S=JSON.parse(x.d);norm();authNew(_o);save();applyTheme();closeSet();render()})});
+$("rst").onclick=function(){askConfirm(T("すべてを初期状態に戻しますか?"),T("すべての記録と設定を消して、初めて使う人と同じ状態に戻します。直前の状態は、自動バックアップから復元できます。"),T("リセット"),function(){snapNow("リセット前");var _o=S;S={cats:JSON.parse(JSON.stringify(DEF)),days:{},lv4:true};norm();authNew(_o);save();applyTheme();applyLang();closeSet();render()})};
 var BYD=["SU","MO","TU","WE","TH","FR","SA"];
 function icsText(){var L=["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//StampCalendar//JP//EN","CALSCALE:GREGORIAN"],now=new Date(),st=now.getUTCFullYear()+pad(now.getUTCMonth()+1)+pad(now.getUTCDate())+"T"+pad(now.getUTCHours())+pad(now.getUTCMinutes())+"00Z";
   S.cats.forEach(function(c){var r=c.rem;if(!r||!r.on||!r.days.length)return;var tm=(r.time||"21:00").split(":"),d=new Date();for(var i=0;i<7&&r.days.indexOf(d.getDay())<0;i++)d.setDate(d.getDate()+1);
@@ -500,7 +510,7 @@ $("done2").onclick=closeSet;
 function exportText(){return JSON.stringify({app:"stamp-calendar",v:1,at:new Date().toISOString(),data:S})}
 $("exp").onclick=function(){S.lastExport=Date.now();save();$("bk").style.display="none";var t=$("io");t.style.display="block";t.value=exportText();$("ioDo").style.display="none";t.focus();t.select();try{document.execCommand("copy")}catch(e){}try{var bl=new Blob([t.value],{type:"application/json"}),an=document.createElement("a");an.href=URL.createObjectURL(bl);an.download="stampon-backup.json";document.body.appendChild(an);an.click();an.remove()}catch(e){}};
 $("imp").onclick=function(){var t=$("io");t.style.display="block";t.value="";t.placeholder=T("書き出したテキストをここに貼り付け");$("ioDo").style.display="block"};
-$("ioDo").onclick=function(){try{var o=JSON.parse($("io").value),d=o.data||o;if(!d.cats||!d.days)throw 0;snapNow("インポート前");S=d;norm();save();$("io").value="";closeSet()}catch(e){$("io").value="";$("io").placeholder=T("読み込めませんでした。書き出したテキスト全体を貼り付けてください")}};
+$("ioDo").onclick=function(){try{var o=JSON.parse($("io").value),d=o.data||o;if(!d.cats||!d.days)throw 0;snapNow("インポート前");var _o=S;S=d;norm();authNew(_o);save();$("io").value="";closeSet()}catch(e){$("io").value="";$("io").placeholder=T("読み込めませんでした。書き出したテキスト全体を貼り付けてください")}};
 $("lang").onchange=function(){S.lang=this.value;renameDefaults();save();applyLang();render();openSet()};
 $("theme").onchange=function(){S.theme=this.value;save();applyTheme()};
 $("wks").onchange=function(){S.wks=+this.value;WS=sunOf(new Date(WS.getFullYear(),WS.getMonth(),WS.getDate()+3));save();render();openSet()};
@@ -592,6 +602,102 @@ render();applyLang();autoBackup();checkBanner();checkRem();
 setSync(T("端末に保存"));
 try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
 if("serviceWorker" in navigator)window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){})});
+</script>
+<script>
+/* ===== StamPON cloud sync (end-to-end encrypted) ===== */
+Object.assign(EN,{"クラウド同期":"Cloud sync","ほかの端末(iPhone・iPad・PC)と記録をそろえられます。データは暗号化して保存され、運営者にも中身は見えません。":"Keep your records the same on your iPhone, iPad and computer. Data is encrypted before it leaves this device, so no one else (not even StamPON) can read it.","同期をはじめる(コードを作る)":"Start syncing (create a code)","同期コードを入力":"Enter sync code","つなぐ":"Connect","同期コード":"Sync code","表示":"Show","隠す":"Hide","コピー":"Copy","コピーしました":"Copied","ほかの端末では、設定の「クラウド同期」でこのコードを入力してください。コードは合鍵と同じです。人に見せず、なくさないよう控えておいてください(なくすと、ほかの端末からつなげません)。":"On your other devices, enter this code under Cloud sync in settings. The code works like a key: keep it private and write it down somewhere safe (without it, other devices can't connect).","最終同期":"Last synced","その他の操作":"More options","この端末の同期を解除":"Stop syncing on this device","クラウドのデータを削除":"Delete cloud data","同期を解除しますか?":"Stop syncing on this device?","この端末の記録はそのまま残ります。クラウドのデータも残るので、コードがあればまたつなげます。":"Records on this device stay. Cloud data also stays, so you can reconnect with the code.","解除":"Stop","クラウドのデータを削除しますか?":"Delete cloud data?","クラウドに保存されたデータを消します。この端末の記録は残ります。ほかの端末も、このコードではつながらなくなります。":"This erases the data stored in the cloud. Records on this device stay. Other devices can no longer connect with this code.","コードは16文字です。":"The code has 16 characters.","このコードは見つかりませんでした。":"This code was not found.","つなげませんでした。通信できる場所でもう一度お試しください。":"Could not connect. Please try again with an internet connection.","同期の接続前":"before connecting sync","オン":"On","この端末の設定(カテゴリなど)はクラウド側に合わせ、記録はまとめます。":"This device takes the categories and settings from the cloud; records from both are combined."});
+var CK="stampon-sync-v1",AL="23456789ABCDEFGHJKMNPQRSTUVWXYZ",CL=null,KEYC=null,cBusy=false,cAgain=false,cKt=null,showCode=false;
+try{CL=JSON.parse(localStorage.getItem(CK)||"null")}catch(e){}
+function setCfg(c){CL=c;try{if(c)localStorage.setItem(CK,JSON.stringify(c));else localStorage.removeItem(CK)}catch(e){}}
+function normCode(s){return String(s||"").toUpperCase().replace(/[^0-9A-Z]/g,"")}
+function fmtCode(c){return (c.match(/.{1,4}/g)||[]).join("-")}
+function newCode(){var out="";while(out.length<16){var a=new Uint8Array(24);crypto.getRandomValues(a);for(var i=0;i<a.length&&out.length<16;i++)if(a[i]<248)out+=AL[a[i]%31]}return out}
+function hexOf(u){var h="";for(var i=0;i<u.length;i++)h+=(u[i]<16?"0":"")+u[i].toString(16);return h}
+function sha(s){return crypto.subtle.digest("SHA-256",new TextEncoder().encode(s)).then(function(b){return new Uint8Array(b)})}
+function b64(u){var s="",n=0x8000;for(var i=0;i<u.length;i+=n)s+=String.fromCharCode.apply(null,u.subarray(i,i+n));return btoa(s)}
+function ub64(s){var b=atob(s),u=new Uint8Array(b.length);for(var i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return u}
+async function ckeys(code){if(KEYC&&KEYC.code==code)return KEYC;var id=hexOf(await sha("stampon-id:"+code));var k=await crypto.subtle.importKey("raw",await sha("stampon-key:"+code),"AES-GCM",false,["encrypt","decrypt"]);KEYC={code:code,id:id,k:k};return KEYC}
+async function gz(u,on){var s=new Blob([u]).stream().pipeThrough(on?new CompressionStream("gzip"):new DecompressionStream("gzip"));return new Uint8Array(await new Response(s).arrayBuffer())}
+async function enc(obj,k){var raw=new TextEncoder().encode(JSON.stringify(obj)),body=raw,z=0;if(typeof CompressionStream!="undefined"){try{body=await gz(raw,1);z=1}catch(e){body=raw;z=0}}
+  var iv=crypto.getRandomValues(new Uint8Array(12)),ct=new Uint8Array(await crypto.subtle.encrypt({name:"AES-GCM",iv:iv},k,body));return JSON.stringify({a:1,z:z,iv:b64(iv),c:b64(ct)})}
+async function dec(txt,k){var o=JSON.parse(txt),pt=new Uint8Array(await crypto.subtle.decrypt({name:"AES-GCM",iv:ub64(o.iv)},k,ub64(o.c)));if(o.z)pt=await gz(pt,0);return JSON.parse(new TextDecoder().decode(pt))}
+async function capi(m,id,body){var r=await fetch("/api/v/"+id,{method:m,headers:body?{"content-type":"application/json"}:{},body:body?JSON.stringify(body):undefined,cache:"no-store"}),j=null;try{j=await r.json()}catch(e){}return {s:r.status,j:j}}
+function stable(o){if(o===null||typeof o!="object")return JSON.stringify(o);if(Array.isArray(o))return "["+o.map(stable).join(",")+"]";return "{"+Object.keys(o).sort().filter(function(k){return o[k]!==undefined}).map(function(k){return JSON.stringify(k)+":"+stable(o[k])}).join(",")+"}"}
+/* merge: records per (day, category) — newest change wins; deletions are kept as tombstones.
+   settings (categories, theme…) — whichever side changed them last wins. */
+function cmerge(Lo,Ro,join){
+  var lct=join?0:(Lo.ct||0),rct=Ro.ct||0,W=lct>rct?Lo:Ro,out={},k,id;
+  for(k in W)if(!NOFP[k]||k=="ct")out[k]=JSON.parse(JSON.stringify(W[k]));
+  out.view=Lo.view;
+  var fs=[Lo.firstSeen,Ro.firstSeen].filter(Boolean);if(fs.length)out.firstSeen=Math.min.apply(null,fs);
+  var le=Math.max(Lo.lastExport||0,Ro.lastExport||0);if(le)out.lastExport=le;
+  var rs={};[Lo.recapSeen,Ro.recapSeen].forEach(function(x){for(var q in x||{})rs[q]=1});if(Object.keys(rs).length)out.recapSeen=rs;
+  var del={},cut=Date.now()-200*864e5;[Lo.del,Ro.del].forEach(function(x){for(var q in x||{})if(x[q]>cut&&(!del[q]||x[q]>del[q]))del[q]=x[q]});out.del=del;
+  var days={},LD=Lo.days||{},RD=Ro.days||{},ks={};for(k in LD)ks[k]=1;for(k in RD)ks[k]=1;
+  for(k in ks){var a=LD[k]||{},b=RD[k]||{},ids={},rec={};for(id in a)ids[id]=1;for(id in b)ids[id]=1;
+    for(id in ids){var x=a[id],y=b[id],tx=x?(x.t||0):-1,ty=y?(y.t||0):-1,p=tx>ty?x:(ty>tx?y:(y||x));if(!p)continue;if((del[k+"|"+id]||0)>(p.t||0))continue;rec[id]=JSON.parse(JSON.stringify(p))}
+    if(Object.keys(rec).length)days[k]=rec}
+  out.days=days;return out}
+function saveLocal(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+function applyRemote(M2){var typing=document.activeElement&&/INPUT|TEXTAREA/.test(document.activeElement.nodeName);
+  S=M2;norm();FP=fpNow();saveLocal();applyTheme();applyLang();
+  if($("scrim2").classList.contains("open")&&!typing)openSet();
+  if(openD&&!typing)openSheet(openD);
+  render()}
+async function syncNow(join){
+  if(!CL)return "off";if(cBusy){cAgain=true;return "busy"}cBusy=true;clearTimeout(cKt);setSync("…");var st="ok";
+  try{var K=await ckeys(CL.code),done=false;
+    for(var tries=0;tries<4&&!done;tries++){
+      var g=await capi("GET",K.id),R=null,ver=0;
+      if(g.s==200){R=await dec(g.j.data,K.k);ver=g.j.ver}
+      else if(g.s==404){if(join){st="nf";break}}
+      else throw new Error("get "+g.s);
+      var before=stable(S),M2=R?cmerge(S,R,join):JSON.parse(JSON.stringify(S)),ms=stable(M2);
+      if(!R||ms!==stable(R)){var p=await capi("PUT",K.id,{ver:ver,data:await enc(M2,K.k)});if(p.s==409)continue;if(p.s!=200)throw new Error("put "+p.s)}
+      if(join)snapNow("同期の接続前");
+      if(stable(S)!==before){M2=cmerge(S,M2,false);cAgain=true}
+      if(stable(M2)!==stable(S))applyRemote(M2);
+      CL.at=Date.now();setCfg(CL);done=true}
+    if(st=="ok"&&!done)throw new Error("conflict");
+  }catch(e){st="err"}
+  cBusy=false;
+  if(st=="ok")setSync(T("☁ 保存済み"));else if(st=="err")setSync(T("⚠ 同期できません"));else setSync(T("端末に保存"));
+  if(cAgain&&CL){cAgain=false;cKt=setTimeout(syncNow,400)}
+  if($("scrim2").classList.contains("open"))renderCloud();
+  return st}
+function cloudKick(){if(!CL)return;clearTimeout(cKt);cKt=setTimeout(syncNow,1500)}
+function renderCloud(){var b=$("cloudBox");if(!b)return;var h='<div class="cbx"><div class="cbh"><b>'+T("クラウド同期")+'</b>';
+  if(CL){var c=fmtCode(CL.code),mask=c.slice(0,4)+"-••••-••••-"+c.slice(-4);
+    h+='<span class="cbs">☁ '+T("オン")+(CL.at?' · '+T("最終同期")+' '+fmt(CL.at):'')+'</span></div>';
+    h+='<div class="row" style="flex-wrap:nowrap;margin:8px 0 4px"><code class="ccode">'+(showCode?c:mask)+'</code><button class="btn alt cbt" id="clShow">'+T(showCode?"隠す":"表示")+'</button><button class="btn alt cbt" id="clCopy">'+T("コピー")+'</button></div>';
+    h+='<p class="hint cht">'+T("ほかの端末では、設定の「クラウド同期」でこのコードを入力してください。コードは合鍵と同じです。人に見せず、なくさないよう控えておいてください(なくすと、ほかの端末からつなげません)。")+'</p>';
+    h+='<details class="tr" style="margin:6px 0 0"><summary style="font-size:13px">'+T("その他の操作")+'</summary><button class="btn alt" id="clOff">'+T("この端末の同期を解除")+'</button><button class="btn alt" id="clDel" style="color:#d6336c">'+T("クラウドのデータを削除")+'</button></details>'}
+  else{h+='</div><p class="hint cht">'+T("ほかの端末(iPhone・iPad・PC)と記録をそろえられます。データは暗号化して保存され、運営者にも中身は見えません。")+'</p>';
+    h+='<button class="btn alt" id="clNew">'+T("同期をはじめる(コードを作る)")+'</button>';
+    h+='<div class="row" style="flex-wrap:nowrap;margin:8px 0 0"><input type="text" id="clIn" placeholder="'+T("同期コードを入力")+'" autocapitalize="characters" autocomplete="off" autocorrect="off" spellcheck="false"><button class="btn alt cbt" id="clJoin">'+T("つなぐ")+'</button></div>';
+    h+='<p class="hint cht" style="margin-top:4px">'+T("この端末の設定(カテゴリなど)はクラウド側に合わせ、記録はまとめます。")+'</p>'}
+  h+='<p class="hint cht" id="clMsg" style="color:#d6336c"></p></div>';b.innerHTML=h}
+function clMsg(t){var m=$("clMsg");if(m)m.textContent=t||""}
+document.addEventListener("click",async function(e){var t=e.target.closest("#clNew,#clJoin,#clShow,#clCopy,#clOff,#clDel");if(!t)return;
+  if(t.id=="clShow"){showCode=!showCode;renderCloud();return}
+  if(t.id=="clCopy"){var c=fmtCode(CL.code);try{await navigator.clipboard.writeText(c);t.textContent=T("コピーしました")}catch(x){showCode=true;renderCloud()}return}
+  if(t.id=="clNew"){t.disabled=true;setCfg({code:newCode()});KEYC=null;showCode=true;var r=await syncNow();if(r!="ok"){setCfg(null);renderCloud();clMsg(T("つなげませんでした。通信できる場所でもう一度お試しください。"))}else ping(true);return}
+  if(t.id=="clJoin"){var code=normCode($("clIn").value);if(code.length!=16){clMsg(T("コードは16文字です。"));return}
+    t.disabled=true;setCfg({code:code});KEYC=null;var r2=await syncNow(true);
+    if(r2!="ok"){setCfg(null);renderCloud();clMsg(T(r2=="nf"?"このコードは見つかりませんでした。":"つなげませんでした。通信できる場所でもう一度お試しください。"))}else ping(true);return}
+  if(t.id=="clOff"){askConfirm(T("同期を解除しますか?"),T("この端末の記録はそのまま残ります。クラウドのデータも残るので、コードがあればまたつなげます。"),T("解除"),function(){setCfg(null);KEYC=null;showCode=false;setSync(T("端末に保存"));renderCloud()});return}
+  if(t.id=="clDel"){askConfirm(T("クラウドのデータを削除しますか?"),T("クラウドに保存されたデータを消します。この端末の記録は残ります。ほかの端末も、このコードではつながらなくなります。"),T("削除"),async function(){try{var K=await ckeys(CL.code);var d=await capi("DELETE",K.id);if(d.s!=200)throw 0;setCfg(null);KEYC=null;showCode=false;setSync(T("端末に保存"));renderCloud()}catch(x){clMsg(T("つなげませんでした。通信できる場所でもう一度お試しください。"))}});return}
+});
+/* anonymous daily-active count: a random device id, nothing else */
+function ping(force){try{if(location.protocol!="https:")return;var d=localStorage.getItem("stampon-dev");if(!d){d=hexOf(crypto.getRandomValues(new Uint8Array(12)));localStorage.setItem("stampon-dev",d)}
+  var day=ymd(Date.now());if(!force&&localStorage.getItem("stampon-ping")==day)return;
+  fetch("/api/ping",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({d:d,s:CL?1:0}),cache:"no-store"}).then(function(r){if(r.ok)localStorage.setItem("stampon-ping",day)}).catch(function(){})}catch(e){}}
+(function(){var st=document.createElement("style");st.textContent=".cbx{background:var(--bg);border-radius:12px;padding:10px 12px;margin:14px 0 4px}.cbh{display:flex;align-items:baseline;justify-content:space-between;gap:8px;flex-wrap:wrap}.cbh b{font-size:15px}.cbs{font-size:12px;color:var(--sub)}.cbx .btn{background:var(--paper)}.cbt{width:auto!important;margin:0!important;padding:8px 12px!important;flex:none}.ccode{flex:1;min-width:0;font-family:ui-monospace,Menlo,monospace;font-size:15px;letter-spacing:.04em;background:var(--paper);border-radius:10px;padding:8px 10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;user-select:text;-webkit-user-select:text}.cht{text-align:left;margin:6px 0 0}.cht:empty{display:none}.cbx input[type=text]{background:var(--paper);text-transform:uppercase}";document.head.appendChild(st)})();
+document.addEventListener("visibilitychange",function(){if(!CL)return;if(document.hidden){if(cKt){clearTimeout(cKt);syncNow()}}else syncNow()});
+window.addEventListener("online",function(){if(CL)syncNow()});
+if(CL)syncNow();
+ping();
+
 </script>
 </body>
 </html>
