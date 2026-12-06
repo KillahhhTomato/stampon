@@ -77,9 +77,11 @@ select{flex:none;width:auto;font-size:13px;padding:8px 6px}
 .slot.drop.on{background:none}
 .slot.drop.on::before{border:0;background:var(--c)}
 .slot{--ol:1.5px;--oc:color-mix(in srgb,var(--b) 80%,#fff)}
-.slot.lv1{border:0;box-shadow:inset 0 0 0 var(--ol) var(--oc)}
+.slot.lv1{border:0!important;background:none!important;box-shadow:none!important}
+.slot.lv1 svg{display:block;width:100%;height:100%;overflow:visible}
+.slot svg.l1 *{fill:var(--c);stroke:var(--oc);stroke-width:1.5px;stroke-linejoin:round;vector-effect:non-scaling-stroke}
 .slot.drop.lv1{border:0;box-shadow:none}
-.slot.drop.lv1::before{border:0;box-shadow:inset 0 0 0 calc(var(--ol)/.8) var(--oc)}
+.slot.drop.lv1::before{display:none}
 .slot.patch{border:1.2px dashed color-mix(in srgb,var(--c) 45%,transparent);border-radius:24%;background:none}
 .slot.patch.on{border:0;background:var(--c)}
 .slot.tri,.slot.tri.on,.slot.heart,.slot.heart.on,.slot.star,.slot.star.on{border:0;background:none}
@@ -282,6 +284,8 @@ var HP="M12 20.5C12 20.5 3.5 15.4 3.5 9.3C3.5 6.6 5.6 4.6 8.1 4.6C9.7 4.6 11.2 5
 var HT1='<svg viewBox="0 0 24 24"><path d="'+HP+'" style="fill:var(--c);stroke:var(--c);stroke-width:1.5;stroke-linejoin:round"/></svg>', HT0='<svg viewBox="0 0 24 24"><path d="'+HP+'" style="fill:none;stroke:color-mix(in srgb,var(--c) 45%,transparent);stroke-width:var(--sw,1.2);stroke-dasharray:var(--da,3 3);stroke-linejoin:round"/></svg>';
 var HPL="M12 6.9C12.8 5.5 14.3 4.6 15.9 4.6C18.4 4.6 20.5 6.6 20.5 9.3C20.5 15.4 13.4 19.6 12 20.5C10.6 19.6 3.5 15.4 3.5 9.3C3.5 6.6 5.6 4.6 8.1 4.6C9.7 4.6 11.2 5.5 12 6.9Z";
 var TRI1L='<svg viewBox="0 0 24 24"><g transform="translate(12 14.7) scale(1.12) translate(-12 -14.7)"><path d="M12 4L21 20H3Z" style="fill:var(--oc);stroke:var(--oc);stroke-width:3px;stroke-linejoin:round;vector-effect:non-scaling-stroke"/><path d="M12 4L21 20H3Z" style="fill:var(--c)"/></g></svg>', HT1L='<svg viewBox="0 0 24 24"><path d="'+HPL+'" style="fill:var(--oc);stroke:var(--oc);stroke-width:3px;stroke-linejoin:round;vector-effect:non-scaling-stroke"/><path d="'+HPL+'" style="fill:var(--c)"/></svg>';
+var L1G={tri:'<path d="M13.74 3.02L22.74 19.02A2 2 0 0 1 21 22L3 22A2 2 0 0 1 1.26 19.02L10.26 3.02A2 2 0 0 1 13.74 3.02Z"/>',heart:'<path d="'+HPL+'"/>',patch:'<rect x=".6" y=".6" width="22.8" height="22.8" rx="5.4"/>',drop:'<path transform="translate(0 1.92) rotate(45 12 12) translate(12 12) scale(.8) translate(-12 -12)" d="M.6 .6H12A11.4 11.4 0 0 1 23.4 12A11.4 11.4 0 0 1 12 23.4A11.4 11.4 0 0 1 .6 12Z"/>',circle:'<circle cx="12" cy="12" r="11.4"/>'};
+function L1(sh){var g=sh=="star"?'<path d="'+SP+'"/>':(L1G[sh]||L1G.circle);return '<svg viewBox="0 0 24 24" class="l1">'+g+'</svg>'}
 var SP="M12.00 3.51Q12.22 3.51 12.44 4.01L14.43 8.64Q14.70 9.28 15.40 9.34L20.42 9.81Q21.51 9.91 20.68 10.64L16.90 13.96Q16.37 14.42 16.53 15.10L17.64 20.02Q17.88 21.09 16.93 20.53L12.60 17.96Q12.30 17.78 12.00 17.78Q11.70 17.78 11.40 17.96L7.07 20.53Q6.12 21.09 6.36 20.02L7.47 15.10Q7.63 14.42 7.10 13.96L3.32 10.64Q2.49 9.91 3.58 9.81L8.60 9.34Q9.30 9.28 9.57 8.64L11.56 4.01Q11.78 3.51 12.00 3.51Z";
 var ST1='<svg viewBox="0 0 24 24"><path d="'+SP+'" style="fill:var(--c);stroke:var(--c);stroke-width:1.5;stroke-linejoin:round"/></svg>', ST0='<svg viewBox="0 0 24 24"><path d="M12.00 3.51Q12.22 3.51 12.44 4.01L14.43 8.64Q14.70 9.28 15.40 9.34L20.42 9.81Q21.51 9.91 20.68 10.64L16.90 13.96Q16.37 14.42 16.53 15.10L17.64 20.02Q17.88 21.09 16.93 20.53L12.60 17.96Q12.30 17.78 12.00 17.78" style="fill:none;stroke:color-mix(in srgb,var(--c) 45%,transparent);stroke-width:var(--sw,1.2);stroke-dasharray:var(--da,3 3);stroke-linejoin:round"/><path d="M12.00 3.51Q12.22 3.51 12.44 4.01L14.43 8.64Q14.70 9.28 15.40 9.34L20.42 9.81Q21.51 9.91 20.68 10.64L16.90 13.96Q16.37 14.42 16.53 15.10L17.64 20.02Q17.88 21.09 16.93 20.53L12.60 17.96Q12.30 17.78 12.00 17.78" transform="translate(24 0) scale(-1 1)" style="fill:none;stroke:color-mix(in srgb,var(--c) 45%,transparent);stroke-width:var(--sw,1.2);stroke-dasharray:var(--da,3 3);stroke-linejoin:round"/></svg>', ST1L='<svg viewBox="0 0 24 24"><path d="'+SP+'" style="fill:var(--oc);stroke:var(--oc);stroke-width:3px;stroke-linejoin:round;vector-effect:non-scaling-stroke"/><path d="'+SP+'" style="fill:var(--c)"/></svg>';
 function norm(){
@@ -331,6 +335,7 @@ function slot(c,rec,sz){
   if(ICONS[c.kind]){cls+=" wx";if(v){cls+=" on";inner=ICONS[c.kind][v-1]}}
   else if(v)cls+=" on";
   if((!ICONS[c.kind]||!v)&&(c.shape=="drop"||c.shape=="patch"||c.shape=="tri"||c.shape=="heart"||c.shape=="star")){cls+=" "+c.shape;var lv=(c.kind=="level"&&v==1);if(c.shape=="tri")inner=v?(lv?TRI1L:TRI1):TRI0;if(c.shape=="heart")inner=v?(lv?HT1L:HT1):HT0;if(c.shape=="star")inner=v?(lv?ST1L:ST1):ST0}
+  if(c.kind=="level"&&v==1)inner=L1(c.shape);
   if(v&&o.m)cls+=" memo";
   return '<button class="'+cls+'" style="--c:'+col+';--b:'+c.color+'" data-h="'+c.id+'" aria-label="'+esc(c.name)+'">'+inner+'</button>';
 }
