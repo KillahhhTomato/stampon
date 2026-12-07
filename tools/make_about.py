@@ -30,7 +30,7 @@ C={
 "m_p":L("日付をタップすると、その日のメモが書けます。<br>メモのあるスタンプには、小さな点がつきます。<br>あとから眺めると、ちょっとした日記になります。","Tap a date to write a note for that day.<br>Stamps with a note get a small dot.<br>Looking back later, it becomes a little diary."),
 "m_alt":L("日付をタップして開くメモの画面","The note screen that opens when you tap a date"),
 "s_h":L("手帳が大好きな私から、あなたへ。","From a planner lover, to you."),
-"s_p1":L("紙の手帳にシールを貼って、毎日の小さな出来事を記録する。<br>そんな大好きな習慣を、もっと手軽に楽しみたくて<br>自分のために作ったのがStamPON!です。","I love sticking stickers into a paper planner to mark the small things in my day.<br>I wanted to enjoy that habit more easily,<br>so I made StamPON! for myself."),
+"s_p1":L("紙の手帳にシールを貼ったりスタンプを押したりして、毎日の小さな出来事を記録する。<br>そんな大好きな習慣を、もっと手軽に楽しみたくて<br>自分のために作ったのがStamPON!です。","I love decorating a paper planner with stickers and stamps to mark the small things in my day.<br>I wanted to enjoy that habit more easily,<br>so I made StamPON! for myself."),
 "s_p2":L("同じ楽しみを感じてくれる人に、<br>この小さな喜びをシェアできたら嬉しいです。","If you feel the same joy,<br>I'd be happy to share it with you."),
 "s_close":L("今日もよくできました。","Well done today."),
 "s_btn":L("StamPON!をはじめる","Start StamPON!"),
