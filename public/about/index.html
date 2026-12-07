@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>StamPON! 紹介ページ</title>
+<meta name="claude:search" content="StamPON! is a sticker-style calendar app, shown here as a draft introduction and tutorial website in Japanese. It explains the concept of collecting small daily wins with stamps, shows sample screenshots, and walks through the first steps. Quiet stationery-brand look in white, pale blue-grey and navy, with colorful stamps. Also called landing page mockup.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700;900&display=swap">
+<style>
+/* layout idea: airy stationery-brand page; text left / screenshot right, tutorial as numbered steps */
+:root{color-scheme:light;--ink:#2a2e48;--mute:#6f7590;--bg:#f7f8fc;--paper:#fff;--line:#e3e6f0;--gold:#d9a93f;--s:"Noto Sans JP",-apple-system,"Hiragino Sans",sans-serif}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;background:var(--paper);color:var(--ink);font:400 16px/1.9 var(--s)}
+h1,h2,h3{text-wrap:balance;line-height:1.35;margin:0}
+img{max-width:100%;height:auto;display:block}
+a{color:inherit}
+.wrap{max-width:1040px;margin:0 auto;padding:0 20px}
+.eyebrow{font-size:12px;letter-spacing:.14em;font-weight:700;color:var(--mute);margin:0 0 14px}
+.btn{display:inline-block;background:var(--ink);color:#fff;text-decoration:none;font-weight:700;padding:14px 28px;border-radius:12px}
+.btn:focus-visible,a:focus-visible,button:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+.logo{font-weight:900;font-size:24px;letter-spacing:-.01em;text-decoration:none}.logo b{color:var(--gold)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header .wrap{display:flex;justify-content:space-between;align-items:center;height:72px}
+header nav{display:flex;gap:22px;font-size:14px}header nav a{text-decoration:none}
+@media (max-width:520px){header nav a.hide{display:none}}
+.draft{background:var(--ink);color:#fff;font-size:12px;text-align:center;padding:6px 12px;line-height:1.6}
+</style>
+<div class="draft">確認用の下書きです（画面は見本データ）</div>
+<header><div class="wrap"><a class="logo" href="#top">Stam<b>PON!</b></a><nav><a class="hide" href="#concept">StamPON!について</a><a href="#tutorial">使い方</a><a href="../">アプリを開く ↗</a></nav></div></header>
+
+<style>
+#top{background:var(--bg);padding:56px 0 64px}
+#top .wrap{display:grid;grid-template-columns:1fr 1fr;gap:40px;align-items:center}
+#top h1{font-size:clamp(38px,6vw,60px);font-weight:900;margin-bottom:22px}
+#top p{color:var(--mute);margin:0 0 28px}
+#top .shot{justify-self:center;width:min(100%,340px);border-radius:22px;box-shadow:0 10px 40px rgba(42,46,72,.14);border:1px solid var(--line)}
+@media (max-width:760px){#top .wrap{grid-template-columns:1fr}#top{padding-top:36px}}
+</style>
+<section id="top"><div class="wrap">
+<div><p class="eyebrow">YOUR FEEL-GOOD CALENDAR</p><h1>今日も<br>よくできました。</h1>
+<p>よく眠れた。お散歩した。自分を労わった。<br>毎日の小さな「できた！」を集める、<br>大人のためのスタンプカレンダー。</p>
+<a class="btn" href="../">さっそく、ポン！</a></div>
+<img class="shot" src="img/hero_ja.webp" alt="スタンプが並んだ10月のカレンダー" width="390" height="844">
+</div></section>
+
+<style>
+#concept{padding:96px 0;text-align:center}
+.dots{display:flex;justify-content:center;gap:12px;margin-bottom:28px}.dots i{width:18px;height:18px;border-radius:50%}
+#concept h2{font-size:clamp(28px,4.4vw,40px);font-weight:900;margin-bottom:24px}
+#concept p{color:var(--mute);margin:0 0 18px}
+#concept .quiet{margin-top:44px;color:var(--ink);font-weight:700}
+</style>
+<section id="concept"><div class="wrap">
+<div class="dots" aria-hidden="true"><i style="background:#8a6fd1"></i><i style="background:#d9a93f"></i><i style="background:#86bde6"></i><i style="background:#f1816f"></i><i style="background:#5fa882"></i><i style="background:#dd5f95"></i><i style="background:#a4cf5a"></i></div>
+<h2>いいこと集めて、にんまり。</h2>
+<p>特別なことじゃなくてもいい。<br>日々の小さな出来事を、スタンプひとつで記録。<br>少しずつ彩られていくカレンダーを、眺めて楽しむ。</p>
+<p class="quiet">全部埋めなくても大丈夫。<br>自分のペースで、自分に花丸を。</p>
+</div></section>
+
+<style>
+.split{padding:80px 0;background:var(--bg)}.split.alt{background:var(--paper)}
+.split .wrap{display:grid;grid-template-columns:1fr 1fr;gap:48px;align-items:center}
+.split.rev .wrap>:first-child{order:2}
+.split h2{font-size:clamp(26px,4vw,36px);font-weight:900;margin-bottom:18px}
+.split p{color:var(--mute);margin:0}
+.split img{justify-self:center;width:min(100%,300px);border-radius:20px;border:1px solid var(--line);box-shadow:0 8px 30px rgba(42,46,72,.1)}
+.split img.strip{width:min(100%,440px);border-radius:14px;box-shadow:none}
+@media (max-width:760px){.split{padding:56px 0}.split .wrap{grid-template-columns:1fr;gap:28px}.split.rev .wrap>:first-child{order:0}}
+</style>
+<section class="split" id="tap"><div class="wrap">
+<div><p class="eyebrow">TAP &amp; STAMP</p><h2>タップして、ポン！</h2>
+<p>毎日の記録は、ほんの数タップ。<br>月間ビューで集める楽しみ。<br>週間ビューで、日々の記録やメモを振り返る楽しみ。</p></div>
+<img src="img/week_ja.webp" alt="1週間の表示。カテゴリごとにスタンプが並ぶ" width="390" height="844" loading="lazy">
+</div></section>
+
+<style>
+#custom{padding:96px 0;text-align:center}
+#custom h2{font-size:clamp(28px,4.4vw,40px);font-weight:900;margin-bottom:20px}
+#custom p{color:var(--mute);margin:0 0 36px}
+.cards{display:grid;grid-template-columns:repeat(2,1fr);gap:16px;max-width:620px;margin:0 auto}
+.card{border:1px solid var(--line);border-radius:16px;padding:22px 12px;font-size:14px;color:var(--mute)}
+.card{min-width:0}.card svg{height:30px;width:30px;flex:none}
+.card .row{display:flex;justify-content:center;gap:5px;margin-bottom:10px}
+</style>
+<section id="custom"><div class="wrap">
+<h2>十人十色のスタンプ帳。</h2>
+<p>記録したいことを最大8つまで。<br>好きな色、好きな形、好きなスタンプ。<br>何をどう記録するかは、あなた次第。</p>
+<div class="cards">
+<div class="card"><div class="row" aria-hidden="true"><svg viewBox="0 0 24 24"><path transform="translate(0 1.92) rotate(45 12 12) translate(12 12) scale(.8) translate(-12 -12)" d="M.6 .6H12A11.4 11.4 0 0 1 23.4 12A11.4 11.4 0 0 1 12 23.4A11.4 11.4 0 0 1 .6 12Z" fill="none" stroke="#4a8fe0" stroke-width="1.5"/></svg><svg viewBox="0 0 24 24"><path transform="translate(0 1.92) rotate(45 12 12) translate(12 12) scale(.8) translate(-12 -12)" d="M.6 .6H12A11.4 11.4 0 0 1 23.4 12A11.4 11.4 0 0 1 12 23.4A11.4 11.4 0 0 1 .6 12Z" fill="color-mix(in srgb,#4a8fe0 35%,#fff)"/></svg><svg viewBox="0 0 24 24"><path transform="translate(0 1.92) rotate(45 12 12) translate(12 12) scale(.8) translate(-12 -12)" d="M.6 .6H12A11.4 11.4 0 0 1 23.4 12A11.4 11.4 0 0 1 12 23.4A11.4 11.4 0 0 1 .6 12Z" fill="color-mix(in srgb,#4a8fe0 68%,#fff)"/></svg><svg viewBox="0 0 24 24"><path transform="translate(0 1.92) rotate(45 12 12) translate(12 12) scale(.8) translate(-12 -12)" d="M.6 .6H12A11.4 11.4 0 0 1 23.4 12A11.4 11.4 0 0 1 12 23.4A11.4 11.4 0 0 1 .6 12Z" fill="color-mix(in srgb,#4a8fe0 100%,#fff)"/></svg></div>水分補給</div>
+<div class="card"><div class="row" aria-hidden="true"><svg viewBox="0 0 24 24"><path transform="translate(0 1.92) rotate(45 12 12) translate(12 12) scale(.8) translate(-12 -12)" d="M.6 .6H12A11.4 11.4 0 0 1 23.4 12A11.4 11.4 0 0 1 12 23.4A11.4 11.4 0 0 1 .6 12Z" fill="none" stroke="#ee6b5a" stroke-width="1.5"/></svg><svg viewBox="0 0 24 24"><path transform="translate(0 1.92) rotate(45 12 12) translate(12 12) scale(.8) translate(-12 -12)" d="M.6 .6H12A11.4 11.4 0 0 1 23.4 12A11.4 11.4 0 0 1 12 23.4A11.4 11.4 0 0 1 .6 12Z" fill="color-mix(in srgb,#ee6b5a 35%,#fff)"/></svg><svg viewBox="0 0 24 24"><path transform="translate(0 1.92) rotate(45 12 12) translate(12 12) scale(.8) translate(-12 -12)" d="M.6 .6H12A11.4 11.4 0 0 1 23.4 12A11.4 11.4 0 0 1 12 23.4A11.4 11.4 0 0 1 .6 12Z" fill="color-mix(in srgb,#ee6b5a 68%,#fff)"/></svg><svg viewBox="0 0 24 24"><path transform="translate(0 1.92) rotate(45 12 12) translate(12 12) scale(.8) translate(-12 -12)" d="M.6 .6H12A11.4 11.4 0 0 1 23.4 12A11.4 11.4 0 0 1 12 23.4A11.4 11.4 0 0 1 .6 12Z" fill="color-mix(in srgb,#ee6b5a 100%,#fff)"/></svg></div>日々の体調</div>
+<div class="card"><div class="row" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x=".6" y=".6" width="22.8" height="22.8" rx="5.4" fill="#8a6fd1"/></svg></div>読書</div>
+<div class="card"><div class="row" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 6.9C12.8 5.5 14.3 4.6 15.9 4.6C18.4 4.6 20.5 6.6 20.5 9.3C20.5 15.4 13.4 19.6 12 20.5C10.6 19.6 3.5 15.4 3.5 9.3C3.5 6.6 5.6 4.6 8.1 4.6C9.7 4.6 11.2 5.5 12 6.9Z" fill="#5fa882" stroke="#5fa882" stroke-width="1.5" stroke-linejoin="round"/></svg></div>セルフケア</div>
+</div>
+</div></section>
+
+<section class="split alt rev" id="memo"><div class="wrap">
+<div><p class="eyebrow">MEMO</p><h2>ひとことメモも、そっと。</h2>
+<p>日付をタップすると、その日のメモが書けます。<br>メモのあるスタンプには、小さな点がつきます。<br>あとから眺めると、ちょっとした日記になります。</p></div>
+<img src="img/memo_ja.webp" alt="日付をタップして開くメモの画面" width="390" height="844" loading="lazy">
+</div></section>
+
+<style>
+#tutorial{padding:96px 0;background:var(--bg)}
+#tutorial h2{font-size:clamp(28px,4.4vw,40px);font-weight:900;text-align:center;margin-bottom:12px}
+#tutorial .sub{text-align:center;color:var(--mute);margin:0 0 56px}
+.step{display:grid;grid-template-columns:1fr 1fr;gap:40px;align-items:center;margin:0 0 56px}
+.step:nth-of-type(even) .tx{order:2}
+.num{display:inline-flex;align-items:center;justify-content:center;width:34px;height:34px;border-radius:50%;background:var(--ink);color:#fff;font-weight:700;margin-bottom:12px}
+.step h3{font-size:22px;font-weight:700;margin-bottom:8px}.step p{margin:0;color:var(--mute)}
+.step img{justify-self:center;width:min(100%,280px);border-radius:18px;border:1px solid var(--line);background:#fff}
+.step img.strip{width:min(100%,420px);border-radius:12px;border:0}
+@media (max-width:760px){.step{grid-template-columns:1fr;gap:20px}.step:nth-of-type(even) .tx{order:0}}
+</style>
+<section id="tutorial"><div class="wrap">
+<p class="eyebrow" style="text-align:center">HOW TO</p>
+<h2>はじめかた</h2><p class="sub">むずかしい設定はありません。開いたら、すぐ押せます。</p>
+<div class="step"><div class="tx"><span class="num">1</span><h3>今日のマスの丸をタップ</h3><p>最初は「睡眠」「薬」「GUTヘルス」「エクササイズ」「セルフケア」「よくできました」の6つ。丸をひとつ押すと、スタンプがポンと押されます。同じ丸をもう一度押すと、スタンプの種類や濃さが変わります。その日の「できた具合」で選べます。</p></div><img class="strip" src="img/steps_ja.webp" alt="今日のマスの丸を押すと、スタンプが押されていく様子" width="444" height="284" loading="lazy"></div>
+<div class="step"><div class="tx"><span class="num">2</span><h3>押し間違えたら、元に戻す</h3><p>右上の矢印（↩）で、直前の操作を取り消せます。気軽に押してみてください。</p></div><img src="img/undo_ja.webp" alt="右上の「元に戻す」ボタンに赤い丸がついた画面" width="390" height="844" loading="lazy"></div>
+<div class="step"><div class="tx"><span class="num">3</span><h3>カテゴリを自分好みに</h3><p>右上の歯車から、名前・色・スタンプの形を変えられます。記録したいことに合わせて、最大8つまで。</p></div><img src="img/catrow_ja.webp" alt="カテゴリの名前や色を変える設定" width="716" height="384" loading="lazy" class="strip"></div>
+<div class="step"><div class="tx"><span class="num">4</span><h3>ほかの端末でも使う</h3><p>設定の「クラウド同期」でコードを作ると、iPhone・iPad・PCで記録をそろえられます。データは暗号化されて保存され、運営者にも中身は見えません。コードは合鍵と同じなので、なくさないよう控えてください。</p></div><img src="img/bottom_ja.webp" alt="設定画面のクラウド同期" width="390" height="844" loading="lazy"></div>
+<div class="step"><div class="tx"><span class="num">5</span><h3>ホーム画面に置く</h3><p>iPhone は Safari の共有ボタンから「ホーム画面に追加」。Android は Chrome のメニューから追加できます。</p></div><img src="img/settings_ja.webp" alt="設定画面" width="390" height="844" loading="lazy"></div>
+</div></section>
+
+<style>
+#faq{padding:96px 0}
+#faq h2{font-size:clamp(26px,4vw,36px);font-weight:900;text-align:center;margin-bottom:36px}
+#faq details{max-width:680px;margin:0 auto;border-bottom:1px solid var(--line);padding:16px 4px}
+#faq summary{cursor:pointer;font-weight:700;list-style:none}
+#faq summary::-webkit-details-marker{display:none}
+#faq summary::after{content:"＋";float:right;color:var(--mute)}
+#faq details[open] summary::after{content:"－"}
+#faq details p{color:var(--mute);margin:10px 0 0}
+</style>
+<section id="faq"><div class="wrap">
+<h2>よくある質問</h2>
+<details><summary>アカウント登録は必要ですか？</summary><p>いりません。開いてすぐ使えます。</p></details>
+<details><summary>記録はどこに保存されますか？</summary><p>ふだんは、お使いの端末のブラウザの中に保存されます。クラウド同期をオンにした場合だけ、暗号化したデータをサーバーに預けます。中身は運営者にも読めません。</p></details>
+<details><summary>機種変更やブラウザの削除で記録は消えますか？</summary><p>クラウド同期をオフにしていると、消えます。同期をオンにするか、設定の「データを書き出す」でときどきバックアップを取っておくと安心です。</p></details>
+<details><summary>以前のアドレスで使っていました。記録を移せますか？</summary><p>移せます。旧ページの案内から、ボタンひとつで引っ越せます。</p></details>
+<details><summary>無料ですか？</summary><p>評価版として無料で公開しています。気に入っていただけたら、応援の方法を今後ご案内する予定です。</p></details>
+</div></section>
+
+<style>
+#story{background:var(--bg);padding:96px 0;text-align:center}
+#story h2{font-size:clamp(26px,4vw,36px);font-weight:900;margin-bottom:22px}
+#story p{color:var(--mute);margin:0 0 18px}
+#story .close{font-size:clamp(26px,4vw,36px);font-weight:900;color:var(--ink);margin:44px 0 24px}
+footer{padding:28px 0 40px;text-align:center;font-size:12px;color:var(--mute)}
+</style>
+<section id="story"><div class="wrap">
+<p class="eyebrow">OUR STORY</p>
+<h2>手帳が大好きな私から、あなたへ。</h2>
+<p>紙の手帳にシールを貼って、毎日の小さな出来事を記録する。<br>そんな大好きな習慣を、もっと手軽に楽しみたくて<br>自分のために作ったのがStamPON!です。</p>
+<p>同じ楽しみを感じてくれる人に、<br>この小さな喜びをシェアできたら嬉しいです。</p>
+<p class="close">今日もよくできました。</p>
+<a class="btn" href="../">StamPON!をはじめる</a>
+</div></section>
+<footer>© StamPON! ・ 評価版</footer>
+</body></html>
