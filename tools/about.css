@@ -86,3 +86,5 @@ footer{padding:28px 0 40px;text-align:center;font-size:12px;color:var(--mute)}
 header nav a.lang{border:1px solid var(--line);border-radius:999px;padding:2px 12px;font-size:13px}
 
 header nav a{white-space:nowrap}header nav{gap:16px}
+
+#custom p.more{margin:36px auto 0;max-width:560px;font-size:14px}

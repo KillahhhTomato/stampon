@@ -26,6 +26,7 @@ C={
 "k_h":L("十人十色のスタンプ帳。","A stamp book for everyone."),
 "k_p":L("記録したいことを最大8つまで。<br>好きな色、好きな形、好きなスタンプ。<br>何をどう記録するかは、あなた次第。","Track up to 8 things.<br>Your favorite colors, shapes and stamps.<br>What you track, and how, is up to you."),
 "k_c":[L("水分補給","Water"),L("日々の体調","Daily condition"),L("読書","Reading"),L("セルフケア","Self-care")],
+"k_n":L("スタンプの種類は、これからも少しずつ増やしていきます。<br>StamPON!が、使ってくれる人にとってもっと楽しくなるように、ゆっくりと育てていく予定です。","More stamps are on the way, a few at a time.<br>I'll keep growing StamPON! slowly, to make it more fun for the people who use it."),
 "m_h":L("ひとことメモも、そっと。","A quiet note, too."),
 "m_p":L("日付をタップすると、その日のメモが書けます。<br>メモのあるスタンプには、小さな点がつきます。<br>あとから眺めると、ちょっとした日記になります。","Tap a date to write a note for that day.<br>Stamps with a note get a small dot.<br>Looking back later, it becomes a little diary."),
 "m_alt":L("日付をタップして開くメモの画面","The note screen that opens when you tap a date"),
@@ -126,6 +127,7 @@ def build(lg):
 <h2>%(k_h)s</h2>
 <p>%(k_p)s</p>
 %(cards)s
+<p class="more">%(k_n)s</p>
 </div></section>
 
 <section class="split alt rev" id="memo"><div class="wrap">
@@ -185,7 +187,7 @@ else{say(M.ng,"ng");b.disabled=false}})
 })();
 </script>
 </body></html>
-'''%dict(lg=lg,app=app,css=CSS,title=g("title",lg),desc=g("desc",lg),draft=g("draft",lg),nav_about=g("nav_about",lg),nav_how=g("nav_how",lg),nav_app=g("nav_app",lg),oh=other_href,olg="en" if lg=="ja" else "ja",ol=other_label,h1=g("h1",lg),hero_p=g("hero_p",lg),cta=g("cta",lg),hero=img("hero"),hero_alt=g("hero_alt",lg),c_h=g("c_h",lg),c_p=g("c_p",lg),c_q=g("c_q",lg),t_h=g("t_h",lg),t_p=g("t_p",lg),week=img("week"),t_alt=g("t_alt",lg),k_h=g("k_h",lg),k_p=g("k_p",lg),cards=cards,m_h=g("m_h",lg),m_p=g("m_p",lg),memo=img("memo"),m_alt=g("m_alt",lg),s_h=g("s_h",lg),s_p1=g("s_p1",lg),s_p2=g("s_p2",lg),s_close=g("s_close",lg),s_btn=g("s_btn",lg),h_h=g("h_h",lg),h_sub=g("h_sub",lg),steps=steps,f_h=g("f_h",lg),faq=faq,q_h=g("q_h",lg),q_sub=g("q_sub",lg),q_kind=g("q_kind",lg),kinds=kinds,q_body=g("q_body",lg),q_ph=g("q_ph",lg),q_contact=g("q_contact",lg),q_cph=g("q_cph",lg),q_note=g("q_note",lg),q_send=g("q_send",lg),q_mail=g("q_mail",lg),foot=g("foot",lg),foot_c=g("foot_c",lg),js=json.dumps(js,ensure_ascii=False))
+'''%dict(lg=lg,app=app,css=CSS,title=g("title",lg),desc=g("desc",lg),draft=g("draft",lg),nav_about=g("nav_about",lg),nav_how=g("nav_how",lg),nav_app=g("nav_app",lg),oh=other_href,olg="en" if lg=="ja" else "ja",ol=other_label,h1=g("h1",lg),hero_p=g("hero_p",lg),cta=g("cta",lg),hero=img("hero"),hero_alt=g("hero_alt",lg),c_h=g("c_h",lg),c_p=g("c_p",lg),c_q=g("c_q",lg),t_h=g("t_h",lg),t_p=g("t_p",lg),week=img("week"),t_alt=g("t_alt",lg),k_h=g("k_h",lg),k_p=g("k_p",lg),cards=cards,k_n=g("k_n",lg),m_h=g("m_h",lg),m_p=g("m_p",lg),memo=img("memo"),m_alt=g("m_alt",lg),s_h=g("s_h",lg),s_p1=g("s_p1",lg),s_p2=g("s_p2",lg),s_close=g("s_close",lg),s_btn=g("s_btn",lg),h_h=g("h_h",lg),h_sub=g("h_sub",lg),steps=steps,f_h=g("f_h",lg),faq=faq,q_h=g("q_h",lg),q_sub=g("q_sub",lg),q_kind=g("q_kind",lg),kinds=kinds,q_body=g("q_body",lg),q_ph=g("q_ph",lg),q_contact=g("q_contact",lg),q_cph=g("q_cph",lg),q_note=g("q_note",lg),q_send=g("q_send",lg),q_mail=g("q_mail",lg),foot=g("foot",lg),foot_c=g("foot_c",lg),js=json.dumps(js,ensure_ascii=False))
     out=os.path.join(R,"public","about",p,"index.html")
     os.makedirs(os.path.dirname(out),exist_ok=True)
     open(out,"w",encoding="utf-8").write(html);print("about",lg,len(html))
