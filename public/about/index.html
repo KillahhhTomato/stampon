@@ -146,6 +146,61 @@ header nav{display:flex;gap:22px;font-size:14px}header nav a{text-decoration:non
 </div></section>
 
 <style>
+#contact{padding:96px 0;background:var(--paper)}
+#contact h2{font-size:clamp(26px,4vw,36px);font-weight:900;text-align:center;margin-bottom:14px}
+#contact .sub{text-align:center;color:var(--mute);margin:0 0 32px}
+#fbForm{max-width:560px;margin:0 auto;display:grid;gap:18px}
+#fbForm fieldset{border:0;padding:0;margin:0;display:flex;flex-wrap:wrap;gap:8px}
+#fbForm legend,#fbForm label.l{font-size:14px;font-weight:700;margin-bottom:6px;display:block;padding:0}
+.chip input{position:absolute;opacity:0;pointer-events:none}
+.chip span{display:inline-block;border:1px solid var(--line);border-radius:999px;padding:8px 16px;font-size:14px;cursor:pointer;background:var(--paper)}
+.chip input:checked+span{background:var(--ink);color:#fff;border-color:var(--ink)}
+.chip input:focus-visible+span{outline:3px solid var(--gold);outline-offset:2px}
+#fbForm textarea,#fbForm input[type=text]{width:100%;font:inherit;font-size:16px;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:var(--paper);color:var(--ink)}
+#fbForm textarea{min-height:140px;resize:vertical}
+#fbForm .hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+#fbForm small{display:block;color:var(--mute);font-size:12px;line-height:1.6;margin-top:6px}
+#fbSend{justify-self:start;border:0;font:inherit;cursor:pointer}
+#fbSend[disabled]{opacity:.5;cursor:default}
+#fbMsg{min-height:1.6em;font-size:14px}
+#fbMsg.ok{color:#2f7d57}#fbMsg.ng{color:#c0392b}
+#contact .mail{text-align:center;color:var(--mute);font-size:14px;margin:28px 0 0}
+</style>
+<section id="contact"><div class="wrap">
+<p class="eyebrow" style="text-align:center">CONTACT</p>
+<h2>ご意見・不具合のご連絡</h2>
+<p class="sub">不具合の報告も、ご要望も、ひとことの感想も歓迎です。<br>個別のお返事はお約束できませんが、すべて読んでいます。</p>
+<form id="fbForm" novalidate>
+<fieldset><legend>種類</legend>
+<label class="chip"><input type="radio" name="kind" value="bug" checked><span>不具合</span></label>
+<label class="chip"><input type="radio" name="kind" value="request"><span>ご要望</span></label>
+<label class="chip"><input type="radio" name="kind" value="thanks"><span>感想</span></label>
+<label class="chip"><input type="radio" name="kind" value="other"><span>その他</span></label></fieldset>
+<div><label class="l" for="fbText">内容</label><textarea id="fbText" maxlength="3000" placeholder="不具合の場合は、お使いの機種（例：iPhone 15）、どの画面で、何をしたら、どうなったかを書いていただけると助かります。"></textarea></div>
+<div><label class="l" for="fbContact">連絡先（返信がほしい場合のみ）</label><input type="text" id="fbContact" maxlength="200" autocomplete="off" placeholder="メールアドレスなど"><small>書いていただいた連絡先は、返信のためだけに使います。</small></div>
+<div class="hp" aria-hidden="true"><label>Website<input type="text" id="fbWeb" tabindex="-1" autocomplete="off"></label></div>
+<button class="btn" id="fbSend" type="submit">送信する</button>
+<div id="fbMsg" role="status" aria-live="polite"></div>
+</form>
+<p class="mail">メールでのご連絡：<a href="mailto:contact@stampon.app">contact@stampon.app</a></p>
+</div></section>
+<script>
+(function(){var f=document.getElementById("fbForm"),m=document.getElementById("fbMsg"),b=document.getElementById("fbSend");
+function say(t,c){m.textContent=t;m.className=c||""}
+f.addEventListener("submit",function(e){e.preventDefault();
+var kind=(f.querySelector("input[name=kind]:checked")||{}).value,msg=document.getElementById("fbText").value.trim();
+if(msg.length<2){say("内容を書いてください。","ng");return}
+b.disabled=true;say("送信しています…","");
+fetch("/api/feedback",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({kind:kind,msg:msg,contact:document.getElementById("fbContact").value,website:document.getElementById("fbWeb").value,lang:document.documentElement.lang||"ja"})})
+.then(function(r){return r.json().catch(function(){return{}}).then(function(j){return{ok:r.ok,s:r.status,j:j}})})
+.then(function(x){if(x.ok){say("送信しました。ありがとうございます。","ok");f.reset();setTimeout(function(){b.disabled=false},3000)}
+else if(x.s==429){say("短い間に送信が続いたため、しばらくしてからお試しください。","ng");b.disabled=false}
+else if(x.s==413){say("内容が長すぎます。3000字以内にしてください。","ng");b.disabled=false}
+else{say("送信できませんでした。時間をおいて、もう一度お試しください。","ng");b.disabled=false}})
+.catch(function(){say("送信できませんでした。通信状況を確認して、もう一度お試しください。","ng");b.disabled=false})});
+})();
+</script>
+<style>
 #story{background:var(--bg);padding:96px 0;text-align:center}
 #story h2{font-size:clamp(26px,4vw,36px);font-weight:900;margin-bottom:22px}
 #story p{color:var(--mute);margin:0 0 18px}
@@ -160,5 +215,5 @@ footer{padding:28px 0 40px;text-align:center;font-size:12px;color:var(--mute)}
 <p class="close">今日もよくできました。</p>
 <a class="btn" href="../">StamPON!をはじめる</a>
 </div></section>
-<footer>© StamPON! ・ 評価版</footer>
+<footer>© StamPON! ・ 評価版 ・ <a href="#contact">ご意見・不具合のご連絡</a></footer>
 </body></html>

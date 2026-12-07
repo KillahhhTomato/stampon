@@ -15,6 +15,9 @@ function init(db) {
       db.prepare(
         "CREATE TABLE IF NOT EXISTS pings (dev TEXT NOT NULL, day TEXT NOT NULL, s INTEGER NOT NULL DEFAULT 0, PRIMARY KEY (dev, day))"
       ),
+      db.prepare(
+        "CREATE TABLE IF NOT EXISTS feedback (id INTEGER PRIMARY KEY AUTOINCREMENT, created INTEGER NOT NULL, kind TEXT NOT NULL, msg TEXT NOT NULL, contact TEXT NOT NULL DEFAULT '', lang TEXT NOT NULL DEFAULT '', ua TEXT NOT NULL DEFAULT '', iph TEXT NOT NULL DEFAULT '')"
+      ),
     ]).catch((e) => {
       ready = null;
       throw e;
@@ -92,6 +95,42 @@ async function ping(request, env) {
   return json({ ok: true });
 }
 
+const FB_KINDS = ["bug", "request", "thanks", "other"];
+
+async function sha(text) {
+  const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(text));
+  return Array.from(new Uint8Array(buf)).slice(0, 8).map((b) => b.toString(16).padStart(2, "0")).join("");
+}
+
+// Feedback form. Stored in D1 table `feedback`. A short hash of the IP is kept only to limit repeated posts.
+async function feedback(request, env) {
+  if (request.method !== "POST") return json({ error: "method" }, 405);
+  const { body, tooBig } = await readJson(request);
+  if (tooBig) return json({ error: "too_large" }, 413);
+  if (!body || typeof body !== "object") return json({ error: "bad_request" }, 400);
+  if (typeof body.website === "string" && body.website !== "") return json({ ok: true }); // honeypot: pretend success
+  const kind = FB_KINDS.includes(body.kind) ? body.kind : "";
+  const msg = typeof body.msg === "string" ? body.msg.trim() : "";
+  const contact = typeof body.contact === "string" ? body.contact.trim().slice(0, 200) : "";
+  const lang = typeof body.lang === "string" ? body.lang.slice(0, 10) : "";
+  if (!kind || msg.length < 2) return json({ error: "bad_request" }, 400);
+  if (msg.length > 3000) return json({ error: "too_long" }, 413);
+  const ip = request.headers.get("cf-connecting-ip") || "";
+  const iph = await sha("fb|" + ip);
+  const now = Date.now();
+  const recent = await env.DB
+    .prepare("SELECT COUNT(*) AS n FROM feedback WHERE iph = ? AND created > ?")
+    .bind(iph, now - 3600_000)
+    .first();
+  if (recent && recent.n >= 5) return json({ error: "rate_limited" }, 429);
+  const ua = (request.headers.get("user-agent") || "").slice(0, 200);
+  await env.DB
+    .prepare("INSERT INTO feedback (created, kind, msg, contact, lang, ua, iph) VALUES (?, ?, ?, ?, ?, ?, ?)")
+    .bind(now, kind, msg, contact, lang, ua, iph)
+    .run();
+  return json({ ok: true });
+}
+
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
@@ -102,6 +141,7 @@ export default {
         const m = url.pathname.match(/^\/api\/v\/([0-9a-f]{64})$/);
         if (m) return await vault(request, env, m[1]);
         if (url.pathname === "/api/ping") return await ping(request, env);
+        if (url.pathname === "/api/feedback") return await feedback(request, env);
         if (url.pathname === "/api/health") return json({ ok: true });
         return json({ error: "not_found" }, 404);
       } catch (e) {
