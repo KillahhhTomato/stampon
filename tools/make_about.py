@@ -25,7 +25,7 @@ C={
 "t_alt":L("1週間の表示。カテゴリごとにスタンプが並ぶ","The week view, with stamps lined up by category"),
 "k_h":L("十人十色のスタンプ帳。","A stamp book for everyone."),
 "k_p":L("記録したいことを最大8つまで。<br>好きな色、好きな形、好きなスタンプ。<br>何をどう記録するかは、あなた次第。","Track up to 8 things.<br>Your favorite colors, shapes and stamps.<br>What you track, and how, is up to you."),
-"k_c":[L("水分補給","Water"),L("生理・体調","Period & health"),L("読書","Reading"),L("セルフケア","Self-care")],
+"k_c":[L("水分補給","Water"),L("日々の体調","Daily condition"),L("読書","Reading"),L("セルフケア","Self-care")],
 "k_n":L("スタンプの種類は、これからも少しずつ増やしていきます。<br>StamPON!が、使ってくれる人にとってもっと楽しくなるように、ゆっくりと育てていく予定です。","More stamps are on the way, a few at a time.<br>I'll keep growing StamPON! slowly, to make it more fun for the people who use it."),
 "m_h":L("ひとことメモも、そっと。","A quiet note, too."),
 "m_p":L("日付をタップすると、その日のメモが書けます。<br>メモのあるスタンプには、小さな点がつきます。<br>あとから眺めると、ちょっとした日記になります。","Tap a date to write a note for that day.<br>Stamps with a note get a small dot.<br>Looking back later, it becomes a little diary."),
@@ -73,7 +73,7 @@ def build(lg):
     other_label="English" if lg=="ja" else "日本語"
     img=lambda n:"img/%s_%s.webp"%(n,lg)
     cards=CARDS
-    for ja,(c) in zip(["水分補給","生理・体調","読書","セルフケア"],C["k_c"]):
+    for ja,(c) in zip(["水分補給","日々の体調","読書","セルフケア"],C["k_c"]):
         cards=cards.replace(">"+ja+"<",">"+c[lg]+"<")
     steps=""
     for i,(h,t,im,alt,strip) in enumerate(C["steps"],1):
