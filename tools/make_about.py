@@ -9,12 +9,12 @@ CARDS=open(os.path.join(os.path.dirname(__file__),"about_cards.html"),encoding="
 def L(ja,en): return {"ja":ja,"en":en}
 C={
 "title":L("StamPON! 紹介ページ","About StamPON!"),
-"desc":L("StamPON! は、毎日の小さな「できた!」にスタンプを押していく、シールカレンダーです。","StamPON! is a sticker calendar for collecting your small daily wins."),
+"desc":L("StamPON! は、毎日の小さな「できた!」にスタンプを押していく、スタンプカレンダーです。","StamPON! is a stamp calendar for collecting your small daily wins."),
 "draft":L("確認用の下書きです(画面は見本データ)","Draft for review (screens use sample data)"),
 "nav_about":L("StamPON!について","About"),"nav_how":L("使い方","How to"),"nav_app":L("アプリを開く ↗","Open the app ↗"),
 "eyebrow":"YOUR FEEL-GOOD CALENDAR",
 "h1":L("今日も<br>よくできました。","You did<br>good today."),
-"hero_p":L("よく眠れた。お散歩した。自分を労わった。<br>毎日の小さな「できた!」を集める、<br>大人のためのスタンプカレンダー。","Slept well. Took a walk. Looked after myself.<br>A sticker calendar for collecting<br>your small daily wins."),
+"hero_p":L("よく眠れた。お散歩した。自分を労わった。<br>毎日の小さな「できた!」を集める、<br>大人のためのスタンプカレンダー。","Slept well. Took a walk. Looked after myself.<br>A stamp calendar for collecting<br>your small daily wins."),
 "cta":L("さっそく、ポン!","Start with a PON!"),
 "hero_alt":L("スタンプが並んだ10月のカレンダー","A calendar for October filled with stamps"),
 "c_h":L("いいこと集めて、にんまり。","Collect the good. Smile."),
