@@ -105,16 +105,20 @@ header nav a{white-space:nowrap}header nav{gap:16px}
 #top .sublink{display:inline-block;margin:18px 0 0 18px;font-size:14px;color:var(--mute);text-decoration:underline;text-underline-offset:3px}
 #end{padding:72px 0 28px;text-align:center}#end img{width:88px;height:88px;object-fit:contain;margin:0 auto 14px}#end p{font-size:clamp(22px,3.4vw,30px);font-weight:900;margin:0}
 
+#end .btn{margin-top:28px}#end .totop{display:block;margin-top:22px;font-size:13px;color:var(--mute);text-decoration:none}
+
+header .wrap{gap:12px}
+@media (max-width:520px){header nav{gap:12px;font-size:13px}header .logo{font-size:21px}header nav a.lang{padding:2px 10px;font-size:12px}header .wrap{padding:0 14px}}
+
 </style>
 </head>
 <body>
-<header><div class="wrap"><a class="logo" href="#top">Stam<b>PON!</b></a><nav><a class="hide" href="#concept">About</a><a class="hide" href="#tutorial">How to</a><a href="../../">Open the app ↗</a><a class="lang" href="../" hreflang="ja" lang="ja">日本語</a></nav></div></header>
+<header><div class="wrap"><a class="logo" href="#top">Stam<b>PON!</b></a><nav><a class="hide" href="#concept">About</a><a href="#tutorial">How to</a><a href="../../?from=about">Open the app ↗</a><a class="lang" href="../" hreflang="ja" lang="ja">日本語</a></nav></div></header>
 
 <section id="top"><div class="wrap">
 <div><p class="eyebrow">YOUR FEEL-GOOD CALENDAR</p><h1>You did<br>good today.</h1>
 <p>Slept well. Took a walk. Looked after myself.<br>A sticker calendar for collecting<br>your small daily wins.</p>
-<a class="btn" href="../../">Start with a PON!</a>
-<a class="sublink" href="#tutorial">See how to start ↓</a></div>
+<a class="btn" href="../../?from=about">Start with a PON!</a></div>
 <img class="shot" src="img/hero_en.webp" alt="A calendar for October filled with stamps" width="390" height="844">
 </div></section>
 
@@ -154,7 +158,7 @@ header nav a{white-space:nowrap}header nav{gap:16px}
 <h2>From a planner lover, to you.</h2>
 <p>I love decorating a paper planner with stickers and stamps to mark the small things in my day.<br>I wanted to enjoy that habit more easily,<br>so I made StamPON! for myself.</p>
 <p>If you feel the same joy,<br>I'd be happy to share it with you.</p>
-<a class="btn" href="../../">Start StamPON!</a>
+<a class="btn" href="../../?from=about">Start StamPON!</a>
 </div></section>
 
 <section id="tutorial"><div class="wrap">
@@ -195,7 +199,9 @@ header nav a{white-space:nowrap}header nav{gap:16px}
 </form>
 <p class="mail">Or email:<a href="mailto:contact@stampon.app">contact@stampon.app</a></p>
 </div></section>
-<section id="end"><div class="wrap"><img src="../img/hanamaru.png" alt="" width="96" height="96"><p>You did good today.</p></div></section>
+<section id="end"><div class="wrap"><img src="../img/hanamaru.png" alt="" width="96" height="96"><p>You did good today.</p>
+<a class="btn" href="../../?from=about">Start StamPON!</a>
+<a class="totop" href="#top">↑ Back to top</a></div></section>
 <footer>© StamPON! ・ Evaluation version ・ <a href="#contact">Feedback & bug reports</a></footer>
 <script>
 (function(){var M={"empty": "Please write a message.", "sending": "Sending…", "ok": "Sent. Thank you!", "rate": "Too many messages in a short time. Please try again later.", "long": "Too long. Please keep it under 3000 characters.", "ng": "Couldn't send. Please try again in a while.", "net": "Couldn't send. Check your connection and try again."};var f=document.getElementById("fbForm"),m=document.getElementById("fbMsg"),b=document.getElementById("fbSend");

@@ -91,3 +91,8 @@ header nav a{white-space:nowrap}header nav{gap:16px}
 
 #top .sublink{display:inline-block;margin:18px 0 0 18px;font-size:14px;color:var(--mute);text-decoration:underline;text-underline-offset:3px}
 #end{padding:72px 0 28px;text-align:center}#end img{width:88px;height:88px;object-fit:contain;margin:0 auto 14px}#end p{font-size:clamp(22px,3.4vw,30px);font-weight:900;margin:0}
+
+#end .btn{margin-top:28px}#end .totop{display:block;margin-top:22px;font-size:13px;color:var(--mute);text-decoration:none}
+
+header .wrap{gap:12px}
+@media (max-width:520px){header nav{gap:12px;font-size:13px}header .logo{font-size:21px}header nav a.lang{padding:2px 10px;font-size:12px}header .wrap{padding:0 14px}}

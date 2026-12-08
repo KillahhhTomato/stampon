@@ -105,16 +105,20 @@ header nav a{white-space:nowrap}header nav{gap:16px}
 #top .sublink{display:inline-block;margin:18px 0 0 18px;font-size:14px;color:var(--mute);text-decoration:underline;text-underline-offset:3px}
 #end{padding:72px 0 28px;text-align:center}#end img{width:88px;height:88px;object-fit:contain;margin:0 auto 14px}#end p{font-size:clamp(22px,3.4vw,30px);font-weight:900;margin:0}
 
+#end .btn{margin-top:28px}#end .totop{display:block;margin-top:22px;font-size:13px;color:var(--mute);text-decoration:none}
+
+header .wrap{gap:12px}
+@media (max-width:520px){header nav{gap:12px;font-size:13px}header .logo{font-size:21px}header nav a.lang{padding:2px 10px;font-size:12px}header .wrap{padding:0 14px}}
+
 </style>
 </head>
 <body>
-<header><div class="wrap"><a class="logo" href="#top">Stam<b>PON!</b></a><nav><a class="hide" href="#concept">StamPON!について</a><a class="hide" href="#tutorial">使い方</a><a href="../">アプリを開く ↗</a><a class="lang" href="en/" hreflang="en" lang="en">English</a></nav></div></header>
+<header><div class="wrap"><a class="logo" href="#top">Stam<b>PON!</b></a><nav><a class="hide" href="#concept">StamPON!について</a><a href="#tutorial">使い方</a><a href="../?from=about">アプリを開く ↗</a><a class="lang" href="en/" hreflang="en" lang="en">English</a></nav></div></header>
 
 <section id="top"><div class="wrap">
 <div><p class="eyebrow">YOUR FEEL-GOOD CALENDAR</p><h1>今日も<br>よくできました。</h1>
 <p>よく眠れた。お散歩した。自分を労わった。<br>毎日の小さな「できた!」を集める、<br>大人のためのスタンプカレンダー。</p>
-<a class="btn" href="../">さっそく、ポン!</a>
-<a class="sublink" href="#tutorial">はじめかたを見る ↓</a></div>
+<a class="btn" href="../?from=about">さっそく、ポン!</a></div>
 <img class="shot" src="img/hero_ja.webp" alt="スタンプが並んだ10月のカレンダー" width="390" height="844">
 </div></section>
 
@@ -154,7 +158,7 @@ header nav a{white-space:nowrap}header nav{gap:16px}
 <h2>手帳が大好きな私から、あなたへ。</h2>
 <p>紙の手帳にシールを貼ったりスタンプを押したりして、毎日の小さな出来事を記録する。<br>そんな大好きな習慣を、もっと手軽に楽しみたくて<br>自分のために作ったのがStamPON!です。</p>
 <p>同じ楽しみを感じてくれる人に、<br>この小さな喜びをシェアできたら嬉しいです。</p>
-<a class="btn" href="../">StamPON!をはじめる</a>
+<a class="btn" href="../?from=about">StamPON!をはじめる</a>
 </div></section>
 
 <section id="tutorial"><div class="wrap">
@@ -195,7 +199,9 @@ header nav a{white-space:nowrap}header nav{gap:16px}
 </form>
 <p class="mail">メールでのご連絡:<a href="mailto:contact@stampon.app">contact@stampon.app</a></p>
 </div></section>
-<section id="end"><div class="wrap"><img src="img/hanamaru.png" alt="" width="96" height="96"><p>今日もよくできました。</p></div></section>
+<section id="end"><div class="wrap"><img src="img/hanamaru.png" alt="" width="96" height="96"><p>今日もよくできました。</p>
+<a class="btn" href="../?from=about">StamPON!をはじめる</a>
+<a class="totop" href="#top">↑ ページの先頭へ</a></div></section>
 <footer>© StamPON! ・ 評価版 ・ <a href="#contact">ご意見・不具合のご連絡</a></footer>
 <script>
 (function(){var M={"empty": "内容を書いてください。", "sending": "送信しています…", "ok": "送信しました。ありがとうございます。", "rate": "短い間に送信が続いたため、しばらくしてからお試しください。", "long": "内容が長すぎます。3000字以内にしてください。", "ng": "送信できませんでした。時間をおいて、もう一度お試しください。", "net": "送信できませんでした。通信状況を確認して、もう一度お試しください。"};var f=document.getElementById("fbForm"),m=document.getElementById("fbMsg"),b=document.getElementById("fbSend");

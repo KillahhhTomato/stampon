@@ -219,7 +219,7 @@ details.tr summary{font-size:15px;font-weight:700;cursor:pointer;padding:4px 0;c
   </header>
   <div class="chips" id="chips"></div>
   <div id="bk" style="display:none"></div>
-  <div class="board"><div class="grid" id="grid"></div></div><div class="wk" id="wk"></div>
+  <div class="board"><div class="grid" id="grid"></div></div><a id="introLink" href="/about/" style="display:none;text-align:center;font-size:12px;color:var(--mute,#6f7590);text-decoration:underline;text-underline-offset:3px;padding:6px 0 0">StamPON! の紹介・使い方</a><div class="wk" id="wk"></div>
   
 </main>
 <div class="scrim" id="scrim"><div class="sheet" role="dialog" aria-modal="true"><h2 id="sheetTitle"></h2><div id="rows"></div><button class="btn alt" id="undo2">↩ 元に戻す</button><button class="btn" id="done">閉じる</button></div></div>
@@ -611,7 +611,10 @@ $("sync").addEventListener("click",function(){var e=this;e.classList.add("ex");c
 document.addEventListener("contextmenu",function(e){if(!e.target.closest("input,textarea"))e.preventDefault()});
 render();applyLang();autoBackup();checkBanner();checkRem();
 $("aboutLink").addEventListener("click",function(e){e.preventDefault();location.href=L()=="en"?"/about/en/":"/about/"});
-(function(){var en=L()=="en",KEYI="stampon-intro-v1",seen=0;try{seen=localStorage.getItem(KEYI)}catch(e){}
+$("introLink").addEventListener("click",function(e){e.preventDefault();location.href=L()=="en"?"/about/en/":"/about/"});
+function introLinkUpdate(){var el=$("introLink");if(!el)return;var has=false;try{has=Object.keys(S.days).some(function(k){return Object.keys(S.days[k]||{}).length})}catch(e){}el.style.display=has?"none":"block"}
+var _render0=render;render=function(){_render0.apply(this,arguments);introLinkUpdate()};introLinkUpdate();
+(function(){var en=L()=="en",KEYI="stampon-intro-v1",seen=0;if(/[?&]from=about(&|$)/.test(location.search)){try{localStorage.setItem(KEYI,"1")}catch(e){}try{history.replaceState(null,"",location.pathname+location.hash)}catch(e){}}try{seen=localStorage.getItem(KEYI)}catch(e){}
 var force=!/^(www\.)?stampon\.app$/.test(location.hostname)&&location.hash=="#intro";
 if(!force&&(seen||Object.keys(S.days).length))return;
 $("inT").textContent=en?"Welcome to StamPON!":"StamPON! へようこそ";

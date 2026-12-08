@@ -15,7 +15,6 @@ C={
 "eyebrow":"YOUR FEEL-GOOD CALENDAR",
 "h1":L("今日も<br>よくできました。","You did<br>good today."),
 "hero_p":L("よく眠れた。お散歩した。自分を労わった。<br>毎日の小さな「できた!」を集める、<br>大人のためのスタンプカレンダー。","Slept well. Took a walk. Looked after myself.<br>A sticker calendar for collecting<br>your small daily wins."),
-"hero_how":L("はじめかたを見る ↓","See how to start ↓"),
 "cta":L("さっそく、ポン!","Start with a PON!"),
 "hero_alt":L("スタンプが並んだ10月のカレンダー","A calendar for October filled with stamps"),
 "c_h":L("いいこと集めて、にんまり。","Collect the good. Smile."),
@@ -35,6 +34,7 @@ C={
 "s_p1":L("紙の手帳にシールを貼ったりスタンプを押したりして、毎日の小さな出来事を記録する。<br>そんな大好きな習慣を、もっと手軽に楽しみたくて<br>自分のために作ったのがStamPON!です。","I love decorating a paper planner with stickers and stamps to mark the small things in my day.<br>I wanted to enjoy that habit more easily,<br>so I made StamPON! for myself."),
 "s_p2":L("同じ楽しみを感じてくれる人に、<br>この小さな喜びをシェアできたら嬉しいです。","If you feel the same joy,<br>I'd be happy to share it with you."),
 "s_close":L("今日もよくできました。","You did good today."),
+"totop":L("↑ ページの先頭へ","↑ Back to top"),
 "s_btn":L("StamPON!をはじめる","Start StamPON!"),
 "h_h":L("はじめかた","Getting started"),"h_sub":L("むずかしい設定はありません。開いたら、すぐ押せます。","No setup. Open it and start stamping."),
 "steps":[
@@ -101,13 +101,12 @@ def build(lg):
 </style>
 </head>
 <body>
-<header><div class="wrap"><a class="logo" href="#top">Stam<b>PON!</b></a><nav><a class="hide" href="#concept">%(nav_about)s</a><a class="hide" href="#tutorial">%(nav_how)s</a><a href="%(app)s">%(nav_app)s</a><a class="lang" href="%(oh)s" hreflang="%(olg)s" lang="%(olg)s">%(ol)s</a></nav></div></header>
+<header><div class="wrap"><a class="logo" href="#top">Stam<b>PON!</b></a><nav><a class="hide" href="#concept">%(nav_about)s</a><a href="#tutorial">%(nav_how)s</a><a href="%(appq)s">%(nav_app)s</a><a class="lang" href="%(oh)s" hreflang="%(olg)s" lang="%(olg)s">%(ol)s</a></nav></div></header>
 
 <section id="top"><div class="wrap">
 <div><p class="eyebrow">YOUR FEEL-GOOD CALENDAR</p><h1>%(h1)s</h1>
 <p>%(hero_p)s</p>
-<a class="btn" href="%(app)s">%(cta)s</a>
-<a class="sublink" href="#tutorial">%(hero_how)s</a></div>
+<a class="btn" href="%(appq)s">%(cta)s</a></div>
 <img class="shot" src="%(hero)s" alt="%(hero_alt)s" width="390" height="844">
 </div></section>
 
@@ -142,7 +141,7 @@ def build(lg):
 <h2>%(s_h)s</h2>
 <p>%(s_p1)s</p>
 <p>%(s_p2)s</p>
-<a class="btn" href="%(app)s">%(s_btn)s</a>
+<a class="btn" href="%(appq)s">%(s_btn)s</a>
 </div></section>
 
 <section id="tutorial"><div class="wrap">
@@ -169,7 +168,9 @@ def build(lg):
 </form>
 <p class="mail">%(q_mail)s<a href="mailto:contact@stampon.app">contact@stampon.app</a></p>
 </div></section>
-<section id="end"><div class="wrap"><img src="%(hana)s" alt="" width="96" height="96"><p>%(s_close)s</p></div></section>
+<section id="end"><div class="wrap"><img src="%(hana)s" alt="" width="96" height="96"><p>%(s_close)s</p>
+<a class="btn" href="%(appq)s">%(s_btn)s</a>
+<a class="totop" href="#top">%(totop)s</a></div></section>
 <footer>%(foot)s ・ <a href="#contact">%(foot_c)s</a></footer>
 <script>
 (function(){var M=%(js)s;var f=document.getElementById("fbForm"),m=document.getElementById("fbMsg"),b=document.getElementById("fbSend");
@@ -188,7 +189,7 @@ else{say(M.ng,"ng");b.disabled=false}})
 })();
 </script>
 </body></html>
-'''%dict(lg=lg,app=app,css=CSS,title=g("title",lg),desc=g("desc",lg),nav_about=g("nav_about",lg),nav_how=g("nav_how",lg),nav_app=g("nav_app",lg),oh=other_href,olg="en" if lg=="ja" else "ja",ol=other_label,h1=g("h1",lg),hero_p=g("hero_p",lg),cta=g("cta",lg),hero_how=g("hero_how",lg),hero=img("hero"),hero_alt=g("hero_alt",lg),c_h=g("c_h",lg),c_p=g("c_p",lg),c_q=g("c_q",lg),t_h=g("t_h",lg),t_p=g("t_p",lg),week=img("week"),t_alt=g("t_alt",lg),k_h=g("k_h",lg),k_p=g("k_p",lg),cards=cards,k_n=g("k_n",lg),m_h=g("m_h",lg),m_p=g("m_p",lg),memo=img("memo"),m_alt=g("m_alt",lg),s_h=g("s_h",lg),s_p1=g("s_p1",lg),s_p2=g("s_p2",lg),s_close=g("s_close",lg),hana=("img/hanamaru.png" if lg=="ja" else "../img/hanamaru.png"),s_btn=g("s_btn",lg),h_h=g("h_h",lg),h_sub=g("h_sub",lg),steps=steps,f_h=g("f_h",lg),faq=faq,q_h=g("q_h",lg),q_sub=g("q_sub",lg),q_kind=g("q_kind",lg),kinds=kinds,q_body=g("q_body",lg),q_ph=g("q_ph",lg),q_contact=g("q_contact",lg),q_cph=g("q_cph",lg),q_note=g("q_note",lg),q_send=g("q_send",lg),q_mail=g("q_mail",lg),foot=g("foot",lg),foot_c=g("foot_c",lg),js=json.dumps(js,ensure_ascii=False))
+'''%dict(lg=lg,app=app,appq=app+"?from=about",css=CSS,title=g("title",lg),desc=g("desc",lg),nav_about=g("nav_about",lg),nav_how=g("nav_how",lg),nav_app=g("nav_app",lg),oh=other_href,olg="en" if lg=="ja" else "ja",ol=other_label,h1=g("h1",lg),hero_p=g("hero_p",lg),cta=g("cta",lg),hero=img("hero"),hero_alt=g("hero_alt",lg),c_h=g("c_h",lg),c_p=g("c_p",lg),c_q=g("c_q",lg),t_h=g("t_h",lg),t_p=g("t_p",lg),week=img("week"),t_alt=g("t_alt",lg),k_h=g("k_h",lg),k_p=g("k_p",lg),cards=cards,k_n=g("k_n",lg),m_h=g("m_h",lg),m_p=g("m_p",lg),memo=img("memo"),m_alt=g("m_alt",lg),s_h=g("s_h",lg),s_p1=g("s_p1",lg),s_p2=g("s_p2",lg),s_close=g("s_close",lg),hana=("img/hanamaru.png" if lg=="ja" else "../img/hanamaru.png"),s_btn=g("s_btn",lg),totop=g("totop",lg),h_h=g("h_h",lg),h_sub=g("h_sub",lg),steps=steps,f_h=g("f_h",lg),faq=faq,q_h=g("q_h",lg),q_sub=g("q_sub",lg),q_kind=g("q_kind",lg),kinds=kinds,q_body=g("q_body",lg),q_ph=g("q_ph",lg),q_contact=g("q_contact",lg),q_cph=g("q_cph",lg),q_note=g("q_note",lg),q_send=g("q_send",lg),q_mail=g("q_mail",lg),foot=g("foot",lg),foot_c=g("foot_c",lg),js=json.dumps(js,ensure_ascii=False))
     out=os.path.join(R,"public","about",p,"index.html")
     os.makedirs(os.path.dirname(out),exist_ok=True)
     open(out,"w",encoding="utf-8").write(html);print("about",lg,len(html))
