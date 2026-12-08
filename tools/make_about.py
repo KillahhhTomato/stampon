@@ -15,6 +15,7 @@ C={
 "eyebrow":"YOUR FEEL-GOOD CALENDAR",
 "h1":L("今日も<br>よくできました。","You did<br>good today."),
 "hero_p":L("よく眠れた。お散歩した。自分を労わった。<br>毎日の小さな「できた!」を集める、<br>大人のためのスタンプカレンダー。","Slept well. Took a walk. Looked after myself.<br>A sticker calendar for collecting<br>your small daily wins."),
+"hero_how":L("はじめかたを見る ↓","See how to start ↓"),
 "cta":L("さっそく、ポン!","Start with a PON!"),
 "hero_alt":L("スタンプが並んだ10月のカレンダー","A calendar for October filled with stamps"),
 "c_h":L("いいこと集めて、にんまり。","Collect the good. Smile."),
@@ -37,7 +38,7 @@ C={
 "s_btn":L("StamPON!をはじめる","Start StamPON!"),
 "h_h":L("はじめかた","Getting started"),"h_sub":L("むずかしい設定はありません。開いたら、すぐ押せます。","No setup. Open it and start stamping."),
 "steps":[
- (L("今日のマスの丸をタップ","Tap a circle in today's cell"),L("最初は「睡眠」「薬」「GUTヘルス」「エクササイズ」「セルフケア」「よくできました」の6つ。丸をひとつ押すと、スタンプがポンと押されます。同じ丸をもう一度押すと、スタンプの種類や濃さが変わります。その日の「できた具合」で選べます。","You start with six categories: Sleep, Meds, Gut health, Exercise, Self-Care and Good job. Tap a circle and a stamp goes PON. Tap the same circle again to change the stamp type or shade, to match how your day went."),"steps",L("今日のマスの丸を押すと、スタンプが押されていく様子","How stamps appear as you tap a circle in today's cell"),True),
+ (L("今日のマスの丸をタップ","Tap a circle in today's cell"),L("最初は「睡眠」「薬」「GUTヘルス」「エクササイズ」「セルフケア」「よくできました」の6つ。丸をひとつ押すと、スタンプがポンと押されます。同じ丸をもう一度押すと、スタンプの種類や濃さが変わります。その日の様子に合わせて選べます。","You start with six categories: Sleep, Meds, Gut health, Exercise, Self-Care and Good job. Tap a circle and a stamp goes PON. Tap the same circle again to change the stamp type or shade, to match how your day went."),"steps",L("今日のマスの丸を押すと、スタンプが押されていく様子","How stamps appear as you tap a circle in today's cell"),True),
  (L("押し間違えたら、元に戻す","Made a mistake? Undo"),L("右上の矢印(↩)で、直前の操作を取り消せます。気軽に押してみてください。","The arrow (↩) at the top right undoes your last action. Feel free to tap around."),"undo",L("右上の「元に戻す」ボタンに赤い丸がついた画面","The Undo button at the top right, circled in red"),False),
  (L("カテゴリを自分好みに","Make the categories yours"),L("右上の歯車から、名前・色・スタンプの形を変えられます。記録したいことに合わせて、最大8つまで。","Open the gear at the top right to change names, colors and stamp shapes. Up to 8, to fit what you want to track."),"catrow",L("カテゴリの名前や色を変える設定","Settings for a category's name and color"),True),
  (L("ほかの端末でも使う","Use it on other devices"),L("設定の「クラウド同期」でコードを作ると、iPhone・iPad・PCで記録をそろえられます。データは暗号化されて保存され、運営者にも中身は見えません。コードは合鍵と同じなので、なくさないよう控えてください。","Create a code under “Cloud sync” in settings to keep your iPhone, iPad and computer in sync. Your data is encrypted before it leaves your device, so no one else (not even StamPON!) can read it. The code works like a key: keep it somewhere safe."),"bottom",L("設定画面のクラウド同期","Cloud sync in settings"),False),
@@ -105,7 +106,8 @@ def build(lg):
 <section id="top"><div class="wrap">
 <div><p class="eyebrow">YOUR FEEL-GOOD CALENDAR</p><h1>%(h1)s</h1>
 <p>%(hero_p)s</p>
-<a class="btn" href="%(app)s">%(cta)s</a></div>
+<a class="btn" href="%(app)s">%(cta)s</a>
+<a class="sublink" href="#tutorial">%(hero_how)s</a></div>
 <img class="shot" src="%(hero)s" alt="%(hero_alt)s" width="390" height="844">
 </div></section>
 
@@ -140,7 +142,6 @@ def build(lg):
 <h2>%(s_h)s</h2>
 <p>%(s_p1)s</p>
 <p>%(s_p2)s</p>
-<p class="close">%(s_close)s</p>
 <a class="btn" href="%(app)s">%(s_btn)s</a>
 </div></section>
 
@@ -168,6 +169,7 @@ def build(lg):
 </form>
 <p class="mail">%(q_mail)s<a href="mailto:contact@stampon.app">contact@stampon.app</a></p>
 </div></section>
+<section id="end"><div class="wrap"><img src="%(hana)s" alt="" width="96" height="96"><p>%(s_close)s</p></div></section>
 <footer>%(foot)s ・ <a href="#contact">%(foot_c)s</a></footer>
 <script>
 (function(){var M=%(js)s;var f=document.getElementById("fbForm"),m=document.getElementById("fbMsg"),b=document.getElementById("fbSend");
@@ -186,7 +188,7 @@ else{say(M.ng,"ng");b.disabled=false}})
 })();
 </script>
 </body></html>
-'''%dict(lg=lg,app=app,css=CSS,title=g("title",lg),desc=g("desc",lg),nav_about=g("nav_about",lg),nav_how=g("nav_how",lg),nav_app=g("nav_app",lg),oh=other_href,olg="en" if lg=="ja" else "ja",ol=other_label,h1=g("h1",lg),hero_p=g("hero_p",lg),cta=g("cta",lg),hero=img("hero"),hero_alt=g("hero_alt",lg),c_h=g("c_h",lg),c_p=g("c_p",lg),c_q=g("c_q",lg),t_h=g("t_h",lg),t_p=g("t_p",lg),week=img("week"),t_alt=g("t_alt",lg),k_h=g("k_h",lg),k_p=g("k_p",lg),cards=cards,k_n=g("k_n",lg),m_h=g("m_h",lg),m_p=g("m_p",lg),memo=img("memo"),m_alt=g("m_alt",lg),s_h=g("s_h",lg),s_p1=g("s_p1",lg),s_p2=g("s_p2",lg),s_close=g("s_close",lg),s_btn=g("s_btn",lg),h_h=g("h_h",lg),h_sub=g("h_sub",lg),steps=steps,f_h=g("f_h",lg),faq=faq,q_h=g("q_h",lg),q_sub=g("q_sub",lg),q_kind=g("q_kind",lg),kinds=kinds,q_body=g("q_body",lg),q_ph=g("q_ph",lg),q_contact=g("q_contact",lg),q_cph=g("q_cph",lg),q_note=g("q_note",lg),q_send=g("q_send",lg),q_mail=g("q_mail",lg),foot=g("foot",lg),foot_c=g("foot_c",lg),js=json.dumps(js,ensure_ascii=False))
+'''%dict(lg=lg,app=app,css=CSS,title=g("title",lg),desc=g("desc",lg),nav_about=g("nav_about",lg),nav_how=g("nav_how",lg),nav_app=g("nav_app",lg),oh=other_href,olg="en" if lg=="ja" else "ja",ol=other_label,h1=g("h1",lg),hero_p=g("hero_p",lg),cta=g("cta",lg),hero_how=g("hero_how",lg),hero=img("hero"),hero_alt=g("hero_alt",lg),c_h=g("c_h",lg),c_p=g("c_p",lg),c_q=g("c_q",lg),t_h=g("t_h",lg),t_p=g("t_p",lg),week=img("week"),t_alt=g("t_alt",lg),k_h=g("k_h",lg),k_p=g("k_p",lg),cards=cards,k_n=g("k_n",lg),m_h=g("m_h",lg),m_p=g("m_p",lg),memo=img("memo"),m_alt=g("m_alt",lg),s_h=g("s_h",lg),s_p1=g("s_p1",lg),s_p2=g("s_p2",lg),s_close=g("s_close",lg),hana=("img/hanamaru.png" if lg=="ja" else "../img/hanamaru.png"),s_btn=g("s_btn",lg),h_h=g("h_h",lg),h_sub=g("h_sub",lg),steps=steps,f_h=g("f_h",lg),faq=faq,q_h=g("q_h",lg),q_sub=g("q_sub",lg),q_kind=g("q_kind",lg),kinds=kinds,q_body=g("q_body",lg),q_ph=g("q_ph",lg),q_contact=g("q_contact",lg),q_cph=g("q_cph",lg),q_note=g("q_note",lg),q_send=g("q_send",lg),q_mail=g("q_mail",lg),foot=g("foot",lg),foot_c=g("foot_c",lg),js=json.dumps(js,ensure_ascii=False))
     out=os.path.join(R,"public","about",p,"index.html")
     os.makedirs(os.path.dirname(out),exist_ok=True)
     open(out,"w",encoding="utf-8").write(html);print("about",lg,len(html))

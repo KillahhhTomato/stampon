@@ -102,6 +102,9 @@ header nav a{white-space:nowrap}header nav{gap:16px}
 
 #custom p.more{margin:36px auto 0;max-width:560px;font-size:14px}
 
+#top .sublink{display:inline-block;margin:18px 0 0 18px;font-size:14px;color:var(--mute);text-decoration:underline;text-underline-offset:3px}
+#end{padding:72px 0 28px;text-align:center}#end img{width:88px;height:88px;object-fit:contain;margin:0 auto 14px}#end p{font-size:clamp(22px,3.4vw,30px);font-weight:900;margin:0}
+
 </style>
 </head>
 <body>
@@ -110,7 +113,8 @@ header nav a{white-space:nowrap}header nav{gap:16px}
 <section id="top"><div class="wrap">
 <div><p class="eyebrow">YOUR FEEL-GOOD CALENDAR</p><h1>今日も<br>よくできました。</h1>
 <p>よく眠れた。お散歩した。自分を労わった。<br>毎日の小さな「できた!」を集める、<br>大人のためのスタンプカレンダー。</p>
-<a class="btn" href="../">さっそく、ポン!</a></div>
+<a class="btn" href="../">さっそく、ポン!</a>
+<a class="sublink" href="#tutorial">はじめかたを見る ↓</a></div>
 <img class="shot" src="img/hero_ja.webp" alt="スタンプが並んだ10月のカレンダー" width="390" height="844">
 </div></section>
 
@@ -150,14 +154,13 @@ header nav a{white-space:nowrap}header nav{gap:16px}
 <h2>手帳が大好きな私から、あなたへ。</h2>
 <p>紙の手帳にシールを貼ったりスタンプを押したりして、毎日の小さな出来事を記録する。<br>そんな大好きな習慣を、もっと手軽に楽しみたくて<br>自分のために作ったのがStamPON!です。</p>
 <p>同じ楽しみを感じてくれる人に、<br>この小さな喜びをシェアできたら嬉しいです。</p>
-<p class="close">今日もよくできました。</p>
 <a class="btn" href="../">StamPON!をはじめる</a>
 </div></section>
 
 <section id="tutorial"><div class="wrap">
 <p class="eyebrow" style="text-align:center">HOW TO</p>
 <h2>はじめかた</h2><p class="sub">むずかしい設定はありません。開いたら、すぐ押せます。</p>
-<div class="step"><div class="tx"><span class="num">1</span><h3>今日のマスの丸をタップ</h3><p>最初は「睡眠」「薬」「GUTヘルス」「エクササイズ」「セルフケア」「よくできました」の6つ。丸をひとつ押すと、スタンプがポンと押されます。同じ丸をもう一度押すと、スタンプの種類や濃さが変わります。その日の「できた具合」で選べます。</p></div><img class="strip" src="img/steps_ja.webp" alt="今日のマスの丸を押すと、スタンプが押されていく様子" width="444" height="284" loading="lazy"></div>
+<div class="step"><div class="tx"><span class="num">1</span><h3>今日のマスの丸をタップ</h3><p>最初は「睡眠」「薬」「GUTヘルス」「エクササイズ」「セルフケア」「よくできました」の6つ。丸をひとつ押すと、スタンプがポンと押されます。同じ丸をもう一度押すと、スタンプの種類や濃さが変わります。その日の様子に合わせて選べます。</p></div><img class="strip" src="img/steps_ja.webp" alt="今日のマスの丸を押すと、スタンプが押されていく様子" width="444" height="284" loading="lazy"></div>
 <div class="step"><div class="tx"><span class="num">2</span><h3>押し間違えたら、元に戻す</h3><p>右上の矢印(↩)で、直前の操作を取り消せます。気軽に押してみてください。</p></div><img src="img/undo_ja.webp" alt="右上の「元に戻す」ボタンに赤い丸がついた画面" width="390" height="844" loading="lazy"></div>
 <div class="step"><div class="tx"><span class="num">3</span><h3>カテゴリを自分好みに</h3><p>右上の歯車から、名前・色・スタンプの形を変えられます。記録したいことに合わせて、最大8つまで。</p></div><img class="strip" src="img/catrow_ja.webp" alt="カテゴリの名前や色を変える設定" width="716" height="384" loading="lazy"></div>
 <div class="step"><div class="tx"><span class="num">4</span><h3>ほかの端末でも使う</h3><p>設定の「クラウド同期」でコードを作ると、iPhone・iPad・PCで記録をそろえられます。データは暗号化されて保存され、運営者にも中身は見えません。コードは合鍵と同じなので、なくさないよう控えてください。</p></div><img src="img/bottom_ja.webp" alt="設定画面のクラウド同期" width="390" height="844" loading="lazy"></div>
@@ -192,6 +195,7 @@ header nav a{white-space:nowrap}header nav{gap:16px}
 </form>
 <p class="mail">メールでのご連絡:<a href="mailto:contact@stampon.app">contact@stampon.app</a></p>
 </div></section>
+<section id="end"><div class="wrap"><img src="img/hanamaru.png" alt="" width="96" height="96"><p>今日もよくできました。</p></div></section>
 <footer>© StamPON! ・ 評価版 ・ <a href="#contact">ご意見・不具合のご連絡</a></footer>
 <script>
 (function(){var M={"empty": "内容を書いてください。", "sending": "送信しています…", "ok": "送信しました。ありがとうございます。", "rate": "短い間に送信が続いたため、しばらくしてからお試しください。", "long": "内容が長すぎます。3000字以内にしてください。", "ng": "送信できませんでした。時間をおいて、もう一度お試しください。", "net": "送信できませんでした。通信状況を確認して、もう一度お試しください。"};var f=document.getElementById("fbForm"),m=document.getElementById("fbMsg"),b=document.getElementById("fbSend");
