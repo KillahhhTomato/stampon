@@ -671,8 +671,9 @@ function cmerge(Lo,Ro,join){
     if(Object.keys(rec).length)days[k]=rec}
   out.days=days;return out}
 function saveLocal(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
-function applyRemote(M2){var typing=document.activeElement&&/INPUT|TEXTAREA/.test(document.activeElement.nodeName);
-  S=M2;norm();FP=fpNow();saveLocal();applyTheme();applyLang();
+function viewSig(){return fpNow()+"|"+JSON.stringify(S.days,function(k,v){return k=="t"?undefined:v})}
+function applyRemote(M2){var typing=document.activeElement&&/INPUT|TEXTAREA/.test(document.activeElement.nodeName),sig0=viewSig();
+  S=M2;norm();FP=fpNow();saveLocal();if(viewSig()===sig0)return;applyTheme();applyLang();
   if($("scrim2").classList.contains("open")&&!typing)openSet();
   if(openD&&!typing)openSheet(openD);
   render()}
