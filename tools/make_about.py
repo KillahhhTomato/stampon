@@ -52,6 +52,15 @@ C={
  (L("以前のアドレスで使っていました。記録を移せますか?","I used the old address. Can I move my records?"),L("移せます。旧ページの案内から、ボタンひとつで引っ越せます。","Yes. Use the button in the notice on the old page.")),
  (L("無料ですか?","Is it free?"),L("評価版として無料で公開しています。気に入っていただけたら、応援の方法を今後ご案内する予定です。","It's free as an evaluation version. If you like it, ways to support it will be announced later.")),
 ],
+"pv_h":L("プライバシーとご注意","Privacy & notes"),
+"pv":[
+ L("記録(スタンプやメモ)は、ふだんはお使いの端末のブラウザの中だけに保存されます。","Your records (stamps and notes) are normally stored only in your device's browser."),
+ L("クラウド同期をオンにすると、記録を端末の中で暗号化してから預かります。暗号を解く鍵は同期コードから作られ、サーバーには保存されません。運営者も中身を読めません。同期コードをなくすと、記録は復元できません。","If you turn on cloud sync, your records are encrypted on your device before they are stored. The key is derived from your sync code and is never stored on the server, so I can't read your data. If you lose the sync code, the records can't be recovered."),
+ L("利用状況を知るため、ランダムに作った端末IDで、1日1回「使われた」ことだけを数えています。名前・メールアドレス・位置情報などは集めていません。","To understand usage, I count only that the app was used once a day, with a randomly generated device ID. No names, email addresses or locations are collected."),
+ L("このページのフォームに書いた内容と連絡先は、ご意見への対応と返信のためだけに使い、第三者には渡しません。連続送信を防ぐため、送信元の情報(IPアドレスは元に戻せない形に変換したもの)も一緒に保存します。","What you write in the form here, and your contact details, are used only to respond and reply, and are not shared with third parties. To prevent spam, some sender information (the IP address, converted into a form that can't be reversed) is stored with it."),
+ L("文字のデザイン(Google Fonts)を読み込むため、アクセス情報がGoogleに送られることがあります。広告は表示しません。","To load typefaces (Google Fonts), access information may be sent to Google. No ads are shown."),
+ L("StamPON! は日々の記録のための道具で、医療上の助言や診断をするものではありません。薬やお酒、体調についてのご判断は、医師や薬剤師などの専門家にご相談ください。","StamPON! is a tool for keeping daily records. It does not give medical advice or diagnoses. For decisions about medication, alcohol or your health, please consult a doctor, pharmacist or other professional."),
+],
 "q_eyebrow":"CONTACT",
 "q_h":L("ご意見・不具合のご連絡","Feedback & bug reports"),
 "q_sub":L("不具合の報告も、ご要望も、ひとことの感想も歓迎です。<br>個別のお返事はお約束できませんが、すべて読んでいます。","Bug reports, requests and quick thoughts are all welcome.<br>I can't promise a personal reply, but I read everything."),
@@ -80,6 +89,7 @@ def build(lg):
     for i,(h,t,im,alt,strip) in enumerate(C["steps"],1):
         cls=' class="strip"' if strip else ''
         steps+='<div class="step"><div class="tx"><span class="num">%d</span><h3>%s</h3><p>%s</p></div><img%s src="%s" alt="%s" width="%s" height="%s" loading="lazy"></div>\n'%(i,h[lg],t[lg],cls,img(im),alt[lg],"444" if im=="steps" else ("716" if im=="catrow" else "390"),"284" if im=="steps" else ("384" if im=="catrow" else "844"))
+    pv="".join("<li>%s</li>"%x[lg] for x in C["pv"])
     faq="".join('<details><summary>%s</summary><p>%s</p></details>\n'%(q[lg],a[lg]) for q,a in C["faq"])
     kinds="".join('<label class="chip"><input type="radio" name="kind" value="%s"%s><span>%s</span></label>\n'%(v,' checked' if v=="bug" else '',l[lg]) for v,l in C["q_kinds"])
     js={k:v[lg] for k,v in C["q_js"].items()}
@@ -168,6 +178,9 @@ def build(lg):
 </form>
 <p class="mail">%(q_mail)s<a href="mailto:contact@stampon.app">contact@stampon.app</a></p>
 </div></section>
+<section id="privacy"><div class="wrap">
+<h2>%(pv_h)s</h2>
+<ul class="plist">%(pv)s</ul></div></section>
 <section id="end"><div class="wrap"><img src="%(hana)s" alt="" width="96" height="96"><p>%(s_close)s</p>
 <a class="btn" href="%(appq)s">%(s_btn)s</a>
 <a class="totop" href="#top">%(totop)s</a></div></section>
@@ -189,7 +202,7 @@ else{say(M.ng,"ng");b.disabled=false}})
 })();
 </script>
 </body></html>
-'''%dict(lg=lg,app=app,appq=app+"?from=about",css=CSS,title=g("title",lg),desc=g("desc",lg),nav_about=g("nav_about",lg),nav_how=g("nav_how",lg),nav_app=g("nav_app",lg),oh=other_href,olg="en" if lg=="ja" else "ja",ol=other_label,h1=g("h1",lg),hero_p=g("hero_p",lg),cta=g("cta",lg),hero=img("hero"),hero_alt=g("hero_alt",lg),c_h=g("c_h",lg),c_p=g("c_p",lg),c_q=g("c_q",lg),t_h=g("t_h",lg),t_p=g("t_p",lg),week=img("week"),t_alt=g("t_alt",lg),k_h=g("k_h",lg),k_p=g("k_p",lg),cards=cards,k_n=g("k_n",lg),m_h=g("m_h",lg),m_p=g("m_p",lg),memo=img("memo"),m_alt=g("m_alt",lg),s_h=g("s_h",lg),s_p1=g("s_p1",lg),s_p2=g("s_p2",lg),s_close=g("s_close",lg),hana=("img/hanamaru.png" if lg=="ja" else "../img/hanamaru.png"),s_btn=g("s_btn",lg),totop=g("totop",lg),h_h=g("h_h",lg),h_sub=g("h_sub",lg),steps=steps,f_h=g("f_h",lg),faq=faq,q_h=g("q_h",lg),q_sub=g("q_sub",lg),q_kind=g("q_kind",lg),kinds=kinds,q_body=g("q_body",lg),q_ph=g("q_ph",lg),q_contact=g("q_contact",lg),q_cph=g("q_cph",lg),q_note=g("q_note",lg),q_send=g("q_send",lg),q_mail=g("q_mail",lg),foot=g("foot",lg),foot_c=g("foot_c",lg),js=json.dumps(js,ensure_ascii=False))
+'''%dict(lg=lg,app=app,appq=app+"?from=about",css=CSS,title=g("title",lg),desc=g("desc",lg),nav_about=g("nav_about",lg),nav_how=g("nav_how",lg),nav_app=g("nav_app",lg),oh=other_href,olg="en" if lg=="ja" else "ja",ol=other_label,h1=g("h1",lg),hero_p=g("hero_p",lg),cta=g("cta",lg),hero=img("hero"),hero_alt=g("hero_alt",lg),c_h=g("c_h",lg),c_p=g("c_p",lg),c_q=g("c_q",lg),t_h=g("t_h",lg),t_p=g("t_p",lg),week=img("week"),t_alt=g("t_alt",lg),k_h=g("k_h",lg),k_p=g("k_p",lg),cards=cards,k_n=g("k_n",lg),m_h=g("m_h",lg),m_p=g("m_p",lg),memo=img("memo"),m_alt=g("m_alt",lg),s_h=g("s_h",lg),s_p1=g("s_p1",lg),s_p2=g("s_p2",lg),s_close=g("s_close",lg),hana=("img/hanamaru.png" if lg=="ja" else "../img/hanamaru.png"),s_btn=g("s_btn",lg),totop=g("totop",lg),h_h=g("h_h",lg),h_sub=g("h_sub",lg),steps=steps,f_h=g("f_h",lg),faq=faq,pv=pv,pv_h=g("pv_h",lg),q_h=g("q_h",lg),q_sub=g("q_sub",lg),q_kind=g("q_kind",lg),kinds=kinds,q_body=g("q_body",lg),q_ph=g("q_ph",lg),q_contact=g("q_contact",lg),q_cph=g("q_cph",lg),q_note=g("q_note",lg),q_send=g("q_send",lg),q_mail=g("q_mail",lg),foot=g("foot",lg),foot_c=g("foot_c",lg),js=json.dumps(js,ensure_ascii=False))
     out=os.path.join(R,"public","about",p,"index.html")
     os.makedirs(os.path.dirname(out),exist_ok=True)
     open(out,"w",encoding="utf-8").write(html);print("about",lg,len(html))
