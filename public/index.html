@@ -167,6 +167,7 @@ html[lang="en"] h1{font-size:26px}
 
 /* week view */
 #title{cursor:pointer}
+.mk i{font-style:normal;display:block}
 .mk{display:inline-flex;align-items:center;justify-content:center;vertical-align:middle;min-width:1.3em;height:1.3em;line-height:1;border-radius:50%;box-sizing:border-box;margin:-.2em 0 -.2em -.05em;padding:0 .08em;background:#f2b705;color:#1d1d2b;font-weight:800;font-variant-numeric:tabular-nums}
 .wk th .mk{margin:-.12em 0;min-width:1.25em;height:1.25em}
 .mkbox input[type=color]{width:44px;height:34px;padding:2px;border-radius:10px;border:1px solid var(--line);background:var(--bg);flex:none}
@@ -350,7 +351,12 @@ function isMark(y,mo,d){var m=markCfg();if(!m.on)return false;var dim=new Date(y
   if(r=="yr")return mo==+a[1]-1&&d==Math.min(+a[2],dim);
   var df=Math.round((Date.UTC(y,mo,d)-Date.UTC(+a[0],+a[1]-1,+a[2]))/864e5);
   return df%(r=="wk"?7:14)==0}
-function mkWrap(y,mo,d){if(!isMark(y,mo,d))return d;var c=mkCol(),n=parseInt(c.slice(1),16),lum=(.299*(n>>16)+.587*(n>>8&255)+.114*(n&255))/255;return '<span class="mk" style="background:'+c+';color:'+(lum>.6?"#1d1d2b":"#fff")+'" title="'+esc(T(markName()))+'">'+d+'</span>'}
+function mkWrap(y,mo,d){if(!isMark(y,mo,d))return d;var c=mkCol(),n=parseInt(c.slice(1),16),lum=(.299*(n>>16)+.587*(n>>8&255)+.114*(n&255))/255;return '<span class="mk" style="background:'+c+';color:'+(lum>.6?"#1d1d2b":"#fff")+'" title="'+esc(T(markName()))+'"><i style="transform:translate('+mkOff(d)+')">'+d+'</i></span>'}
+var MKC={},MKX=null;
+function mkOff(d){var k=String(d);if(MKC[k])return MKC[k];var r="0,0";try{MKX=MKX||document.createElement("canvas").getContext("2d");MKX.font="800 100px 'Zen Maru Gothic',sans-serif";var m=MKX.measureText(k);
+  if(m.fontBoundingBoxAscent!=null&&m.actualBoundingBoxAscent!=null){var dy=((m.fontBoundingBoxAscent-m.fontBoundingBoxDescent)-(m.actualBoundingBoxAscent-m.actualBoundingBoxDescent))/200,dx=(m.width-m.actualBoundingBoxRight+m.actualBoundingBoxLeft)/200;r=(dx*1).toFixed(3)+"em,"+(-dy).toFixed(3)+"em"}}catch(e){}
+  return MKC[k]=r}
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(function(){MKC={};render()});
 function mkCol(){var c=markCfg().color;return /^#[0-9a-fA-F]{6}$/.test(c||"")?c:"#f2b705"}
 var VIEW=(S.view=="w")?"w":"m", WS=sunOf(now), LPF=false;
 function pad(n){return n<10?"0"+n:""+n}
