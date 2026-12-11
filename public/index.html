@@ -355,8 +355,8 @@ function mkWrap(y,mo,d){if(!isMark(y,mo,d))return d;var c=mkCol(),n=parseInt(c.s
 var MKC={},MKX=null;
 function mkOff(d){var k=String(d);if(MKC[k])return MKC[k];var r="0,0";try{MKX=MKX||document.createElement("canvas").getContext("2d");MKX.font="800 100px 'Zen Maru Gothic',sans-serif";var m=MKX.measureText(k);
   if(m.fontBoundingBoxAscent!=null&&m.actualBoundingBoxAscent!=null){var dy=((m.fontBoundingBoxAscent-m.fontBoundingBoxDescent)-(m.actualBoundingBoxAscent-m.actualBoundingBoxDescent))/200,dx=(m.width-m.actualBoundingBoxRight+m.actualBoundingBoxLeft)/200;r=(dx*1).toFixed(3)+"em,"+(-dy).toFixed(3)+"em"}}catch(e){}
-  return MKC[k]=r}
-if(document.fonts&&document.fonts.ready)document.fonts.ready.then(function(){MKC={};render()});
+  if(!document.fonts||document.fonts.check("800 16px 'Zen Maru Gothic'",k))MKC[k]=r;return r}
+if(document.fonts){var mkRe=function(){MKC={};render()};try{document.fonts.load("800 16px 'Zen Maru Gothic'","0123456789").then(mkRe,function(){});document.fonts.addEventListener("loadingdone",mkRe);document.fonts.ready.then(mkRe)}catch(e){}}
 function mkCol(){var c=markCfg().color;return /^#[0-9a-fA-F]{6}$/.test(c||"")?c:"#f2b705"}
 var VIEW=(S.view=="w")?"w":"m", WS=sunOf(now), LPF=false;
 function pad(n){return n<10?"0"+n:""+n}
