@@ -168,7 +168,7 @@ html[lang="en"] h1{font-size:26px}
 /* week view */
 #title{cursor:pointer}
 .mk canvas{display:block}
-.mk{display:inline-flex;align-items:center;justify-content:center;vertical-align:middle;min-width:1.3em;height:1.3em;line-height:1;border-radius:50%;box-sizing:border-box;margin:-.2em 0 -.2em -.05em;padding:0 .08em;background:#fff76b;color:#1d1d2b;font-weight:800}
+.mk{display:inline-flex;align-items:center;justify-content:center;vertical-align:middle;min-width:1.3em;height:1.3em;line-height:1;border-radius:50%;box-sizing:border-box;margin:-.2em 0 -.2em -.05em;padding:0 .08em;background:#ffee33;color:#1d1d2b;font-weight:800}
 .wk th .mk{margin:-.12em 0;min-width:1.25em;height:1.25em}
 .mkbox input[type=color]{width:44px;height:34px;padding:2px;border-radius:10px;border:1px solid var(--line);background:var(--bg);flex:none}
 h1.away .sync.warn .st,h1.away .tbadge{display:none}
@@ -347,7 +347,7 @@ function WK0(){return S.wks==1?1:0}
 function sunOf(dt){var x=new Date(dt.getFullYear(),dt.getMonth(),dt.getDate());x.setDate(x.getDate()-((x.getDay()-WK0()+7)%7));return x}
 
 function todayKey(){var n=new Date();return n.getFullYear()+"-"+pad(n.getMonth()+1)+"-"+pad(n.getDate())}
-function markCfg(){var m=S.mark;return m&&typeof m=="object"?m:{on:false,name:"特別な日",rule:"bi",anchor:"",day:15,color:"#fff76b"}}
+function markCfg(){var m=S.mark;return m&&typeof m=="object"?m:{on:false,name:"特別な日",rule:"bi",anchor:"",day:15,color:"#ffee33"}}
 function markName(){var m=markCfg();return (m.name||"").trim()||"特別な日"}
 function isMark(y,mo,d){var m=markCfg();if(!m.on)return false;var dim=new Date(y,mo+1,0).getDate(),r=m.rule;
   if(r=="eom")return d==dim;
@@ -358,7 +358,7 @@ function isMark(y,mo,d){var m=markCfg();if(!m.on)return false;var dim=new Date(y
   var df=Math.round((Date.UTC(y,mo,d)-Date.UTC(+a[0],+a[1]-1,+a[2]))/864e5);
   return df%(r=="wk"?7:14)==0}
 function mkWrap(y,mo,d){if(!isMark(y,mo,d))return d;var c=mkCol(),n=parseInt(c.slice(1),16),lum=(.299*(n>>16)+.587*(n>>8&255)+.114*(n&255))/255;var rg=(n>>16)+","+(n>>8&255)+","+(n&255);return '<span class="mk" style="background:rgba('+rg+',.6);box-shadow:inset 0 0 0 var(--mkw,1px) rgba('+rg+',.45)" role="text" aria-label="'+d+" "+esc(T(markName()))+'" title="'+esc(T(markName()))+'"><canvas data-d="'+d+'" data-c="'+(lum>.6?"#1d1d2b":"#ffffff")+'"></canvas></span>'}
-function mkCol(){var c=markCfg().color;return /^#[0-9a-fA-F]{6}$/.test(c||"")?c:"#fff76b"}
+function mkCol(){var c=markCfg().color;return /^#[0-9a-fA-F]{6}$/.test(c||"")&&c.toLowerCase()!="#fff76b"?c:"#ffee33"}
 var MKI={},MKF="'Zen Maru Gothic','Hiragino Maru Gothic ProN','Hiragino Sans',sans-serif";
 function mkInk(k){if(MKI[k])return MKI[k];var W=400,H=300,c=document.createElement("canvas");c.width=W;c.height=H;var x=c.getContext("2d");x.font="800 100px "+MKF;x.fillStyle="#000";x.textBaseline="alphabetic";x.fillText(k,50,200);
   var d=x.getImageData(0,0,W,H).data,x0=1e9,x1=-1,y0=1e9,y1=-1;for(var y=0;y<H;y++)for(var xx=0;xx<W;xx++)if(d[(y*W+xx)*4+3]>8){if(xx<x0)x0=xx;if(xx>x1)x1=xx;if(y<y0)y0=y;if(y>y1)y1=y}
@@ -368,7 +368,7 @@ function paintMk(){var cs=document.querySelectorAll(".mk canvas");if(!cs.length)
     var pw=2*Math.ceil(w*dpr/2)+6,ph=2*Math.ceil(h*dpr/2)+6;cv.width=pw;cv.height=ph;cv.style.width=(pw/dpr)+"px";cv.style.height=(ph/dpr)+"px";
     var x=cv.getContext("2d");x.font="800 "+(100*sc*dpr)+"px "+MKF;x.fillStyle=cv.getAttribute("data-c");x.textBaseline="alphabetic";x.fillText(k,(pw-(m.r-m.l)*sc*dpr)/2-m.l*sc*dpr,(ph-(m.t+m.b)*sc*dpr)/2+m.t*sc*dpr)}}
 if(document.fonts){var mkRe=function(){MKI={};render()};try{document.fonts.load("800 16px 'Zen Maru Gothic'","0123456789").then(mkRe,function(){});document.fonts.addEventListener("loadingdone",mkRe)}catch(e){}}
-function mkCol(){var c=markCfg().color;return /^#[0-9a-fA-F]{6}$/.test(c||"")?c:"#fff76b"}
+
 var VIEW=(S.view=="w")?"w":"m", WS=sunOf(now), LPF=false;
 function pad(n){return n<10?"0"+n:""+n}
 function key(d){return Y+"-"+pad(M+1)+"-"+pad(d)}
