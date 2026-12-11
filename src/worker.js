@@ -131,9 +131,32 @@ async function feedback(request, env) {
   return json({ ok: true });
 }
 
+// Calendar reminders as a plain .ics response, so iOS/Android can offer "Add to Calendar" in one tap (no file saving).
+function calIcs(url) {
+  let arr;
+  try { arr = JSON.parse(url.searchParams.get("x") || "[]"); } catch (e) { arr = null; }
+  if (!Array.isArray(arr) || arr.length > 16) return new Response("bad request", { status: 400 });
+  const BYD = ["SU", "MO", "TU", "WE", "TH", "FR", "SA"];
+  const d = new Date(), z = (n) => String(n).padStart(2, "0");
+  const st = d.getUTCFullYear() + z(d.getUTCMonth() + 1) + z(d.getUTCDate()) + "T" + z(d.getUTCHours()) + z(d.getUTCMinutes()) + "00Z";
+  const esc = (t) => String(t).replace(/[,;\\\r\n]/g, " ").slice(0, 40);
+  const L = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//StampCalendar//JP//EN", "CALSCALE:GREGORIAN"];
+  for (const r of arr) {
+    if (!r || typeof r.n !== "string" || !/^[A-Za-z0-9_-]{1,24}$/.test(String(r.id)) || !Array.isArray(r.d) || !r.d.length || r.d.length > 7 || !r.d.every((x) => Number.isInteger(x) && x >= 0 && x <= 6) || !/^\d{2}:\d{2}$/.test(String(r.t)) || !/^\d{8}$/.test(String(r.s))) continue;
+    const days = Array.from(new Set(r.d)).sort();
+    const ds = r.s + "T" + r.t.replace(":", "") + "00";
+    L.push("BEGIN:VEVENT", "UID:" + r.id + "-" + days.join("") + "@stampcal", "DTSTAMP:" + st, "DTSTART:" + ds, "DURATION:PT10M",
+      "RRULE:FREQ=WEEKLY;BYDAY=" + days.map((x) => BYD[x]).join(","), "SUMMARY:" + esc(r.n), "DESCRIPTION:StamPON",
+      "BEGIN:VALARM", "ACTION:DISPLAY", "DESCRIPTION:" + esc(r.n), "TRIGGER:PT0M", "END:VALARM", "END:VEVENT");
+  }
+  L.push("END:VCALENDAR");
+  return new Response(L.join("\r\n"), { headers: { "Content-Type": "text/calendar; charset=utf-8", "Content-Disposition": 'inline; filename="stamp-reminders.ics"', "Cache-Control": "no-store" } });
+}
+
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
+    if (url.pathname === "/cal/reminders.ics") return calIcs(url);
     if (url.pathname.startsWith("/api/")) {
       try {
         if (!env.DB) return json({ error: "no_db" }, 503);
