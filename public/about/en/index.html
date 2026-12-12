@@ -116,6 +116,15 @@ header .wrap{gap:12px}
 #privacy .plist li:before{content:"";position:absolute;left:3px;top:.7em;width:6px;height:6px;border-radius:50%;background:currentColor;opacity:.35}
 #privacy h2{margin-bottom:18px}
 
+.first{margin:0 0 56px;padding:28px 28px 24px;border:2px solid var(--gold);border-radius:18px;background:#fffaf0}
+.first .fh{font-size:22px;font-weight:700;margin:0 0 2px;text-align:center}
+.first .fsub{margin:0 0 20px;text-align:center;color:var(--mute);font-size:14px}
+.fgrid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.fcard{background:#fff;border:1px solid var(--line);border-radius:14px;padding:18px 18px 16px}
+.fcard h3{font-size:18px;font-weight:700;margin:0 0 6px}.fcard p{margin:0;color:var(--mute);font-size:14.5px;line-height:1.8}
+.fwarn{margin:18px 0 0;padding:12px 14px;background:#fff1ee;border-radius:10px;font-size:14px;line-height:1.8;color:var(--ink)}
+@media(max-width:720px){.fgrid{grid-template-columns:1fr}.first{padding:22px 16px 18px}}
+
 </style>
 </head>
 <body>
@@ -170,7 +179,8 @@ header .wrap{gap:12px}
 <section id="tutorial"><div class="wrap">
 <p class="eyebrow" style="text-align:center">HOW TO</p>
 <h2>Getting started</h2><p class="sub">No setup. Open it and start stamping.</p>
-<div class="step"><div class="tx"><span class="num">1</span><h3>Tap a circle in today's cell</h3><p>You start with six categories: Sleep, Meds, Gut health, Exercise, Self-Care and Good job. Tap a circle and a stamp goes PON. Tap the same circle again to change the stamp type or shade, to match how your day went.</p></div><img class="strip" src="img/steps_en.webp" alt="How stamps appear as you tap a circle in today's cell" width="444" height="284" loading="lazy"></div>
+<div class="first"><h3 class="fh">Before you start: just two things</h3><p class="fsub">A quick setup so you never lose your records. It takes about a minute.</p><div class="fgrid"><div class="fcard"><span class="num">1</span><h3>Add it to your Home Screen</h3><p>On iPhone, tap Share in Safari and choose “Add to Home Screen”. On Android, use the Chrome menu and choose “Add to Home screen” (or “Install app”). It then opens in one tap, like an app. If you only open it in a browser, your records can disappear after a long time unused or when browser data is cleared.</p></div><div class="fcard"><span class="num">2</span><h3>Turn on cloud sync</h3><p>Open Settings (the gear at the top right) and tap “Start syncing (create a code)” under Cloud sync. No account needed. On another device, just enter the same code to see the same records. It also makes switching phones painless.</p></div></div><p class="fwarn"><b>⚠ Important</b> Your sync code is the key to getting your records back. Please save it in a screenshot or a notes app. If you lose the code, your records can't be recovered (not even by the operator). If you don't use sync, back up now and then with “Export data” in Settings.</p></div>
+<div class="step"><div class="tx"><span class="num">1</span><h3>Tap a circle in today's cell</h3><p>You start with seven categories: Sleep, Meds, Gut health, Exercise, Self-Care, Me time and Good job. Tap a circle and a stamp goes PON. Tap the same circle again to change the stamp type or shade, to match how your day went.</p></div><img class="strip" src="img/steps_en.webp" alt="How stamps appear as you tap a circle in today's cell" width="444" height="284" loading="lazy"></div>
 <div class="step"><div class="tx"><span class="num">2</span><h3>Made a mistake? Undo</h3><p>The arrow (↩) at the top right undoes your last action. Feel free to tap around.</p></div><img src="img/undo_en.webp" alt="The Undo button at the top right, circled in red" width="390" height="844" loading="lazy"></div>
 <div class="step"><div class="tx"><span class="num">3</span><h3>Make the categories yours</h3><p>Open the gear at the top right to change names, colors and stamp shapes. Up to 8, to fit what you want to track.</p></div><img class="strip" src="img/catrow_en.webp" alt="Settings for a category's name and color" width="716" height="384" loading="lazy"></div>
 <div class="step"><div class="tx"><span class="num">4</span><h3>Use it on other devices</h3><p>Create a code under “Cloud sync” in settings to keep your iPhone, iPad and computer in sync. Your data is encrypted before it leaves your device, so no one else (not even StamPON!) can read it. The code works like a key: keep it somewhere safe.</p></div><img src="img/bottom_en.webp" alt="Cloud sync in settings" width="390" height="844" loading="lazy"></div>

@@ -116,6 +116,15 @@ header .wrap{gap:12px}
 #privacy .plist li:before{content:"";position:absolute;left:3px;top:.7em;width:6px;height:6px;border-radius:50%;background:currentColor;opacity:.35}
 #privacy h2{margin-bottom:18px}
 
+.first{margin:0 0 56px;padding:28px 28px 24px;border:2px solid var(--gold);border-radius:18px;background:#fffaf0}
+.first .fh{font-size:22px;font-weight:700;margin:0 0 2px;text-align:center}
+.first .fsub{margin:0 0 20px;text-align:center;color:var(--mute);font-size:14px}
+.fgrid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.fcard{background:#fff;border:1px solid var(--line);border-radius:14px;padding:18px 18px 16px}
+.fcard h3{font-size:18px;font-weight:700;margin:0 0 6px}.fcard p{margin:0;color:var(--mute);font-size:14.5px;line-height:1.8}
+.fwarn{margin:18px 0 0;padding:12px 14px;background:#fff1ee;border-radius:10px;font-size:14px;line-height:1.8;color:var(--ink)}
+@media(max-width:720px){.fgrid{grid-template-columns:1fr}.first{padding:22px 16px 18px}}
+
 </style>
 </head>
 <body>
@@ -170,7 +179,8 @@ header .wrap{gap:12px}
 <section id="tutorial"><div class="wrap">
 <p class="eyebrow" style="text-align:center">HOW TO</p>
 <h2>はじめかた</h2><p class="sub">むずかしい設定はありません。開いたら、すぐ押せます。</p>
-<div class="step"><div class="tx"><span class="num">1</span><h3>今日のマスの丸をタップ</h3><p>最初は「睡眠」「薬」「GUTヘルス」「エクササイズ」「セルフケア」「よくできました」の6つ。丸をひとつ押すと、スタンプがポンと押されます。同じ丸をもう一度押すと、スタンプの種類や濃さが変わります。その日の様子に合わせて選べます。</p></div><img class="strip" src="img/steps_ja.webp" alt="今日のマスの丸を押すと、スタンプが押されていく様子" width="444" height="284" loading="lazy"></div>
+<div class="first"><h3 class="fh">はじめる前に、2つだけ</h3><p class="fsub">記録を失わないための準備です。1分で終わります。</p><div class="fgrid"><div class="fcard"><span class="num">1</span><h3>ホーム画面に追加する</h3><p>iPhone は、Safari の共有ボタンから「ホーム画面に追加」。Android は、Chrome のメニューから「ホーム画面に追加」(または「アプリをインストール」)。アプリのように1タップで開けます。ブラウザで開くだけだと、しばらく使わないときやブラウザのデータを消したときに、記録が消えることがあります。</p></div><div class="fcard"><span class="num">2</span><h3>クラウド同期をオンにする</h3><p>右上の歯車から設定を開き、「クラウド同期」の「同期をはじめる(コードを作る)」を押します。アカウント登録は不要です。ほかの端末では、同じコードを入れるだけで、同じ記録が使えます。機種変更のときも安心です。</p></div></div><p class="fwarn"><b>⚠ ご注意</b> 同期コードは、記録を取り戻すための鍵です。スクリーンショットやメモアプリに、必ず控えておいてください。コードをなくすと、記録は復元できません(運営者にも復元できません)。同期を使わない場合は、設定の「データを書き出す」で、ときどきバックアップを取ってください。</p></div>
+<div class="step"><div class="tx"><span class="num">1</span><h3>今日のマスの丸をタップ</h3><p>最初は「睡眠」「薬」「GUTヘルス」「エクササイズ」「セルフケア」「ご機嫌時間」「よくできました」の7つ。丸をひとつ押すと、スタンプがポンと押されます。同じ丸をもう一度押すと、スタンプの種類や濃さが変わります。その日の様子に合わせて選べます。</p></div><img class="strip" src="img/steps_ja.webp" alt="今日のマスの丸を押すと、スタンプが押されていく様子" width="444" height="284" loading="lazy"></div>
 <div class="step"><div class="tx"><span class="num">2</span><h3>押し間違えたら、元に戻す</h3><p>右上の矢印(↩)で、直前の操作を取り消せます。気軽に押してみてください。</p></div><img src="img/undo_ja.webp" alt="右上の「元に戻す」ボタンに赤い丸がついた画面" width="390" height="844" loading="lazy"></div>
 <div class="step"><div class="tx"><span class="num">3</span><h3>カテゴリを自分好みに</h3><p>右上の歯車から、名前・色・スタンプの形を変えられます。記録したいことに合わせて、最大8つまで。</p></div><img class="strip" src="img/catrow_ja.webp" alt="カテゴリの名前や色を変える設定" width="716" height="384" loading="lazy"></div>
 <div class="step"><div class="tx"><span class="num">4</span><h3>ほかの端末でも使う</h3><p>設定の「クラウド同期」でコードを作ると、iPhone・iPad・PCで記録をそろえられます。データは暗号化されて保存され、運営者にも中身は見えません。コードは合鍵と同じなので、なくさないよう控えてください。</p></div><img src="img/bottom_ja.webp" alt="設定画面のクラウド同期" width="390" height="844" loading="lazy"></div>

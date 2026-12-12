@@ -37,8 +37,15 @@ C={
 "totop":L("↑ ページの先頭へ","↑ Back to top"),
 "s_btn":L("StamPON!をはじめる","Start StamPON!"),
 "h_h":L("はじめかた","Getting started"),"h_sub":L("むずかしい設定はありません。開いたら、すぐ押せます。","No setup. Open it and start stamping."),
+"first_h":L("はじめる前に、2つだけ","Before you start: just two things"),
+"first_sub":L("記録を失わないための準備です。1分で終わります。","A quick setup so you never lose your records. It takes about a minute."),
+"first":[
+ (L("ホーム画面に追加する","Add it to your Home Screen"),L("iPhone は、Safari の共有ボタンから「ホーム画面に追加」。Android は、Chrome のメニューから「ホーム画面に追加」(または「アプリをインストール」)。アプリのように1タップで開けます。ブラウザで開くだけだと、しばらく使わないときやブラウザのデータを消したときに、記録が消えることがあります。","On iPhone, tap Share in Safari and choose “Add to Home Screen”. On Android, use the Chrome menu and choose “Add to Home screen” (or “Install app”). It then opens in one tap, like an app. If you only open it in a browser, your records can disappear after a long time unused or when browser data is cleared.")),
+ (L("クラウド同期をオンにする","Turn on cloud sync"),L("右上の歯車から設定を開き、「クラウド同期」の「同期をはじめる(コードを作る)」を押します。アカウント登録は不要です。ほかの端末では、同じコードを入れるだけで、同じ記録が使えます。機種変更のときも安心です。","Open Settings (the gear at the top right) and tap “Start syncing (create a code)” under Cloud sync. No account needed. On another device, just enter the same code to see the same records. It also makes switching phones painless.")),
+],
+"first_warn":L("同期コードは、記録を取り戻すための鍵です。スクリーンショットやメモアプリに、必ず控えておいてください。コードをなくすと、記録は復元できません(運営者にも復元できません)。同期を使わない場合は、設定の「データを書き出す」で、ときどきバックアップを取ってください。","Your sync code is the key to getting your records back. Please save it in a screenshot or a notes app. If you lose the code, your records can't be recovered (not even by the operator). If you don't use sync, back up now and then with “Export data” in Settings."),
 "steps":[
- (L("今日のマスの丸をタップ","Tap a circle in today's cell"),L("最初は「睡眠」「薬」「GUTヘルス」「エクササイズ」「セルフケア」「よくできました」の6つ。丸をひとつ押すと、スタンプがポンと押されます。同じ丸をもう一度押すと、スタンプの種類や濃さが変わります。その日の様子に合わせて選べます。","You start with six categories: Sleep, Meds, Gut health, Exercise, Self-Care and Good job. Tap a circle and a stamp goes PON. Tap the same circle again to change the stamp type or shade, to match how your day went."),"steps",L("今日のマスの丸を押すと、スタンプが押されていく様子","How stamps appear as you tap a circle in today's cell"),True),
+ (L("今日のマスの丸をタップ","Tap a circle in today's cell"),L("最初は「睡眠」「薬」「GUTヘルス」「エクササイズ」「セルフケア」「ご機嫌時間」「よくできました」の7つ。丸をひとつ押すと、スタンプがポンと押されます。同じ丸をもう一度押すと、スタンプの種類や濃さが変わります。その日の様子に合わせて選べます。","You start with seven categories: Sleep, Meds, Gut health, Exercise, Self-Care, Me time and Good job. Tap a circle and a stamp goes PON. Tap the same circle again to change the stamp type or shade, to match how your day went."),"steps",L("今日のマスの丸を押すと、スタンプが押されていく様子","How stamps appear as you tap a circle in today's cell"),True),
  (L("押し間違えたら、元に戻す","Made a mistake? Undo"),L("右上の矢印(↩)で、直前の操作を取り消せます。気軽に押してみてください。","The arrow (↩) at the top right undoes your last action. Feel free to tap around."),"undo",L("右上の「元に戻す」ボタンに赤い丸がついた画面","The Undo button at the top right, circled in red"),False),
  (L("カテゴリを自分好みに","Make the categories yours"),L("右上の歯車から、名前・色・スタンプの形を変えられます。記録したいことに合わせて、最大8つまで。","Open the gear at the top right to change names, colors and stamp shapes. Up to 8, to fit what you want to track."),"catrow",L("カテゴリの名前や色を変える設定","Settings for a category's name and color"),True),
  (L("ほかの端末でも使う","Use it on other devices"),L("設定の「クラウド同期」でコードを作ると、iPhone・iPad・PCで記録をそろえられます。データは暗号化されて保存され、運営者にも中身は見えません。コードは合鍵と同じなので、なくさないよう控えてください。","Create a code under “Cloud sync” in settings to keep your iPhone, iPad and computer in sync. Your data is encrypted before it leaves your device, so no one else (not even StamPON!) can read it. The code works like a key: keep it somewhere safe."),"bottom",L("設定画面のクラウド同期","Cloud sync in settings"),False),
@@ -89,6 +96,8 @@ def build(lg):
     for i,(h,t,im,alt,strip) in enumerate(C["steps"],1):
         cls=' class="strip"' if strip else ''
         steps+='<div class="step"><div class="tx"><span class="num">%d</span><h3>%s</h3><p>%s</p></div><img%s src="%s" alt="%s" width="%s" height="%s" loading="lazy"></div>\n'%(i,h[lg],t[lg],cls,img(im),alt[lg],"444" if im=="steps" else ("716" if im=="catrow" else "390"),"284" if im=="steps" else ("384" if im=="catrow" else "844"))
+    first="".join('<div class="fcard"><span class="num">%d</span><h3>%s</h3><p>%s</p></div>'%(i,h[lg],t[lg]) for i,(h,t) in enumerate(C["first"],1))
+    first='<div class="first"><h3 class="fh">%s</h3><p class="fsub">%s</p><div class="fgrid">%s</div><p class="fwarn"><b>%s</b> %s</p></div>'%(C["first_h"][lg],C["first_sub"][lg],first,"⚠ " + ("ご注意" if lg=="ja" else "Important"),C["first_warn"][lg])
     pv="".join("<li>%s</li>"%x[lg] for x in C["pv"])
     faq="".join('<details><summary>%s</summary><p>%s</p></details>\n'%(q[lg],a[lg]) for q,a in C["faq"])
     kinds="".join('<label class="chip"><input type="radio" name="kind" value="%s"%s><span>%s</span></label>\n'%(v,' checked' if v=="bug" else '',l[lg]) for v,l in C["q_kinds"])
@@ -159,6 +168,7 @@ def build(lg):
 <section id="tutorial"><div class="wrap">
 <p class="eyebrow" style="text-align:center">HOW TO</p>
 <h2>%(h_h)s</h2><p class="sub">%(h_sub)s</p>
+%(first)s
 %(steps)s</div></section>
 
 <section id="faq"><div class="wrap">
@@ -204,7 +214,7 @@ else{say(M.ng,"ng");b.disabled=false}})
 })();
 </script>
 </body></html>
-'''%dict(ogpath="about/" if lg=="ja" else "about/en/",oglc="ja_JP" if lg=="ja" else "en_US",lg=lg,app=app,appq=app+"?from=about",css=CSS,title=g("title",lg),desc=g("desc",lg),nav_about=g("nav_about",lg),nav_how=g("nav_how",lg),nav_app=g("nav_app",lg),oh=other_href,olg="en" if lg=="ja" else "ja",ol=other_label,h1=g("h1",lg),hero_p=g("hero_p",lg),cta=g("cta",lg),hero=img("hero"),hero_alt=g("hero_alt",lg),c_h=g("c_h",lg),c_p=g("c_p",lg),c_q=g("c_q",lg),t_h=g("t_h",lg),t_p=g("t_p",lg),week=img("week"),t_alt=g("t_alt",lg),k_h=g("k_h",lg),k_p=g("k_p",lg),cards=cards,k_n=g("k_n",lg),m_h=g("m_h",lg),m_p=g("m_p",lg),memo=img("memo"),m_alt=g("m_alt",lg),s_h=g("s_h",lg),s_p1=g("s_p1",lg),s_p2=g("s_p2",lg),s_close=g("s_close",lg),hana=("img/hanamaru.png" if lg=="ja" else "../img/hanamaru.png"),s_btn=g("s_btn",lg),totop=g("totop",lg),h_h=g("h_h",lg),h_sub=g("h_sub",lg),steps=steps,f_h=g("f_h",lg),faq=faq,pv=pv,pv_h=g("pv_h",lg),q_h=g("q_h",lg),q_sub=g("q_sub",lg),q_kind=g("q_kind",lg),kinds=kinds,q_body=g("q_body",lg),q_ph=g("q_ph",lg),q_contact=g("q_contact",lg),q_cph=g("q_cph",lg),q_note=g("q_note",lg),q_send=g("q_send",lg),q_mail=g("q_mail",lg),foot=g("foot",lg),foot_c=g("foot_c",lg),js=json.dumps(js,ensure_ascii=False))
+'''%dict(first=first,ogpath="about/" if lg=="ja" else "about/en/",oglc="ja_JP" if lg=="ja" else "en_US",lg=lg,app=app,appq=app+"?from=about",css=CSS,title=g("title",lg),desc=g("desc",lg),nav_about=g("nav_about",lg),nav_how=g("nav_how",lg),nav_app=g("nav_app",lg),oh=other_href,olg="en" if lg=="ja" else "ja",ol=other_label,h1=g("h1",lg),hero_p=g("hero_p",lg),cta=g("cta",lg),hero=img("hero"),hero_alt=g("hero_alt",lg),c_h=g("c_h",lg),c_p=g("c_p",lg),c_q=g("c_q",lg),t_h=g("t_h",lg),t_p=g("t_p",lg),week=img("week"),t_alt=g("t_alt",lg),k_h=g("k_h",lg),k_p=g("k_p",lg),cards=cards,k_n=g("k_n",lg),m_h=g("m_h",lg),m_p=g("m_p",lg),memo=img("memo"),m_alt=g("m_alt",lg),s_h=g("s_h",lg),s_p1=g("s_p1",lg),s_p2=g("s_p2",lg),s_close=g("s_close",lg),hana=("img/hanamaru.png" if lg=="ja" else "../img/hanamaru.png"),s_btn=g("s_btn",lg),totop=g("totop",lg),h_h=g("h_h",lg),h_sub=g("h_sub",lg),steps=steps,f_h=g("f_h",lg),faq=faq,pv=pv,pv_h=g("pv_h",lg),q_h=g("q_h",lg),q_sub=g("q_sub",lg),q_kind=g("q_kind",lg),kinds=kinds,q_body=g("q_body",lg),q_ph=g("q_ph",lg),q_contact=g("q_contact",lg),q_cph=g("q_cph",lg),q_note=g("q_note",lg),q_send=g("q_send",lg),q_mail=g("q_mail",lg),foot=g("foot",lg),foot_c=g("foot_c",lg),js=json.dumps(js,ensure_ascii=False))
     out=os.path.join(R,"public","about",p,"index.html")
     os.makedirs(os.path.dirname(out),exist_ok=True)
     open(out,"w",encoding="utf-8").write(html);print("about",lg,len(html))
