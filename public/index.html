@@ -65,7 +65,7 @@ h1 small{font-size:15px;font-weight:400;color:var(--sub);margin-right:4px}
 .a2st{display:flex;gap:10px;align-items:flex-start;text-align:left;margin:0 0 12px;font-size:14px;line-height:1.65}.a2st .n{flex:none;width:24px;height:24px;border-radius:50%;background:#2a2e48;color:#fff;font-weight:700;font-size:13px;display:flex;align-items:center;justify-content:center;margin-top:1px}.a2st svg{width:20px;height:20px;vertical-align:-4px;margin:0 2px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .a2lead{margin:0 0 12px;text-align:left;font-size:14px;line-height:1.7;color:var(--ink)}
 .a2arrow{position:fixed;z-index:400;pointer-events:none;font-size:13px;font-weight:700;color:#fff;background:#e0644c;border-radius:12px;padding:6px 10px;box-shadow:0 4px 16px rgba(0,0,0,.35);animation:a2b 1s ease-in-out infinite}
-.a2arrow.bot{bottom:12px;left:50%;margin-left:-70px;width:140px;text-align:center}.a2arrow.top{top:12px;right:10px}
+.a2arrow.bot{bottom:12px;left:50%;margin-left:-70px;width:140px;text-align:center}.a2arrow.top{top:12px;right:10px}.a2arrow.tl{top:12px;left:10px}
 @keyframes a2b{0%,100%{transform:translateY(0)}50%{transform:translateY(7px)}}
 .lgf{display:flex;justify-content:center;align-items:center;gap:8px;margin:10px 0 6px;font-size:12px;color:var(--sub)}.lgf button{border:0;background:none;color:inherit;font:inherit;padding:6px 8px;cursor:pointer;border-radius:8px}.lgf button.on{font-weight:700;color:var(--ink);text-decoration:underline;text-underline-offset:3px}
 .inLang{display:flex;justify-content:center;gap:0;margin:-4px auto 12px;width:max-content;border:1.5px solid var(--line);border-radius:999px;overflow:hidden}.inLang button{border:0;background:none;color:var(--sub);font:inherit;font-size:13px;font-weight:600;padding:7px 16px;cursor:pointer}.inLang button.on{background:#2a2e48;color:#fff}
@@ -732,7 +732,7 @@ function introLinkUpdate(){var el=$("introLink");if(!el)return;var has=false;try
 
 function todayUpdate(){var b=$("todayBtn");if(!b)return;var n=new Date(),away=VIEW=="w"?(+WS!=+sunOf(n)):(Y!=n.getFullYear()||M!=n.getMonth());b.style.display=away?"":"none";document.querySelector("h1").classList.toggle("away",away)}
 $("todayBtn").addEventListener("click",function(){var n=new Date();now=n;if(VIEW=="w"){WS=sunOf(n)}else{Y=n.getFullYear();M=n.getMonth()}window.scrollTo(0,0);render()});
-var _render0=render;render=function(){_render0.apply(this,arguments);introLinkUpdate();todayUpdate();paintMk();try{window.__a2lab&&window.__a2lab();window.__nwlab&&window.__nwlab()}catch(e){}lgMark()};introLinkUpdate();todayUpdate();lgMark();
+var _render0=render;render=function(){_render0.apply(this,arguments);introLinkUpdate();todayUpdate();paintMk();try{window.__a2lab&&window.__a2lab();window.__nwlab&&window.__nwlab()}catch(e){}lgMark();try{var se=document.querySelector("#sync .st");if(se){var tx=se.textContent;["端末に保存","☁ 保存済み","⚠ 同期できません","この端末のみ保存"].forEach(function(ja){var en=EN[ja]||ja,st2=function(x){return x.replace(/^☁\s*/,"")};if(tx==st2(ja)||tx==st2(en))setSync(T(ja))})}}catch(e){}};introLinkUpdate();todayUpdate();lgMark();
 (function(){try{var m=location.search.match(/[?&]lang=(en|ja)(?=&|$)/);if(!m)return;if(!S.lang||S.lang=="auto")setLang(m[1]);var q=location.search.replace(/([?&])lang=(en|ja)(&|$)/,function(x,pf,l,tl){return tl?pf:""}).replace(/[?&]$/,"");history.replaceState(null,"",location.pathname+q+location.hash)}catch(e){}})();
 (function(){var en=L()=="en",KEYI="stampon-intro-v1",seen=0;if(!/^(www\.)?stampon\.app$/.test(location.hostname)){if(location.hash=="#intro-ja")en=false;else if(location.hash=="#intro-en")en=true}if(/[?&]from=about(&|$)/.test(location.search)){try{localStorage.setItem(KEYI,"1")}catch(e){}try{history.replaceState(null,"",location.pathname+location.hash)}catch(e){}}try{seen=localStorage.getItem(KEYI)}catch(e){}
 var force=!/^(www\.)?stampon\.app$/.test(location.hostname)&&/^#intro(-ja|-en)?$/.test(location.hash);
@@ -765,16 +765,19 @@ $("intro").classList.add("open");
         st(2,iOS?t("「<b>Safariで開く</b>」を選ぶ","Choose “<b>Open in Safari</b>”"):t("「<b>他のアプリで開く</b>」または「<b>Chromeで開く</b>」を選ぶ","Choose “<b>Open in other app</b>” or “<b>Open in Chrome</b>”"))+
         st(3,t("開いたら、もう一度「追加のしかた」を押してください","Once it opens, tap “How to add” again"));cp=true}
     else if(iOS){$("a2h").textContent=t("ホーム画面に追加する","Add to Home Screen");
-      var top=iPad||alt;
-      h=st(1,t(top?"画面の右上の共有ボタン("+SH+")をタップ":"画面の下の共有ボタン("+SH+")をタップ。見つからないときは「…」の中にあります",top?"Tap the Share button ("+SH+") at the top right":"Tap the Share button ("+SH+") at the bottom. If you can't see it, look under “…”"))+
+      var pos=iPad?"top":/CriOS/.test(ua)?"tl":alt?"":"bot",
+        where=pos=="top"?t("画面の右上の","The "):pos=="tl"?t("画面の左上(アドレスバーの左)の","The "):pos=="bot"?t("画面の下の","The "):t("","The "),
+        tail=pos=="top"?"":t("。画面の上か下にあります。見つからないときは「…」の中にあります",". It's at the top or bottom of the screen; if you can't see it, look under “…”"),
+        enp=pos=="top"?" at the top right":pos=="tl"?" at the top left (left of the address bar)":pos=="bot"?" at the bottom":"";
+      h=st(1,L()=="en"?"Tap the Share button ("+SH+")"+enp+(pos=="top"?"":tail)+".":where+"共有ボタン("+SH+")をタップ"+(pos=="top"?"":tail))+
         st(2,t("メニューを下にスクロールして「<b>ホーム画面に追加</b>」("+PL+")を選ぶ","Scroll the menu and choose “<b>Add to Home Screen</b>” ("+PL+")"))+
         st(3,t("右上の「<b>追加</b>」をタップ","Tap “<b>Add</b>” at the top right"))+
         '<p class="a2lead" style="font-size:12.5px;color:var(--sub)">'+t("ホーム画面にできたアイコンから、アプリのように開けます。","Then open StamPON! from the new icon on your Home Screen.")+'</p>';
-      ar=top?"top":"bot"}
+      ar=pos}
     else{$("a2h").textContent=t("ホーム画面に追加する","Add to Home Screen");
       h=st(1,t("右上の「⋮」をタップ","Tap “⋮” at the top right"))+st(2,t("「<b>ホーム画面に追加</b>」または「<b>アプリをインストール</b>」を選ぶ","Choose “<b>Add to Home screen</b>” or “<b>Install app</b>”"))+st(3,t("「追加」(または「インストール」)をタップ","Tap “Add” (or “Install”)"))}
     $("a2body").innerHTML=h;$("a2cp").style.display=cp?"":"none";$("a2cp").textContent=t("リンクをコピー","Copy link");$("a2ok").textContent=t("閉じる","Close");
-    var a=$("a2arrow");if(ar){a.className="a2arrow "+ar;a.textContent=ar=="top"?t("↗ 共有ボタン","↗ Share"):t("↓ 共有ボタン","↓ Share");a.style.display=""}else a.style.display="none";
+    var a=$("a2arrow");if(ar){a.className="a2arrow "+(ar=="top"?"top":ar=="tl"?"tl":"bot");a.textContent=ar=="top"?t("↗ 共有ボタン","↗ Share"):ar=="tl"?t("↖ 共有ボタン","↖ Share"):t("↓ 共有ボタン","↓ Share");a.style.display=""}else a.style.display="none";
     $("a2s").classList.add("open")}
   $("a2ok").onclick=closeG;
   $("a2cp").onclick=function(){var u=location.origin+"/";function done(){$("a2cp").textContent=t("コピーしました！","Copied!")}
