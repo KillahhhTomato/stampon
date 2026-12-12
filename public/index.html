@@ -55,7 +55,7 @@ h1 small{font-size:15px;font-weight:400;color:var(--sub);margin-right:4px}
 .slot.on{border:0;background:var(--c);animation:pop .22s ease-out}
 .kbtn{display:flex;align-items:center;gap:8px;width:100%;min-width:0;text-align:left;font:inherit;font-size:14px;padding:5px 8px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
 .kbtn .kn{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.kbtn .kc{opacity:.5;font-size:11px}
-.kp{display:block;width:26px;height:26px;flex:none;font-style:normal}.kp .slot{display:block;width:26px;height:26px;max-width:none;--sz:26px;pointer-events:none;animation:none}#srows .sl .kbtn .kn{font-size:14px;color:var(--ink);padding:0}#srows .sl .kbtn .kc{font-size:11px;color:var(--sub);padding:0}#srows .sl .kbtn .kp span{padding:0}
+.kp{display:block;width:26px;height:26px;flex:none;font-style:normal}.kp .slot,.row .kp .slot{display:block;width:26px;height:26px;min-width:26px;max-width:26px;--sz:26px;flex:none;pointer-events:none;animation:none}#srows .sl .kbtn .kn{font-size:14px;color:var(--ink);padding:0}#srows .sl .kbtn .kc{font-size:11px;color:var(--sub);padding:0}#srows .sl .kbtn .kp span{padding:0}
 .kgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:6px 0 8px}
 .kit{display:flex;flex-direction:column;align-items:center;gap:6px;padding:10px 4px 8px;border-radius:14px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);font:inherit;cursor:pointer;min-width:0}
 .kit.sel{border-color:var(--ink);background:color-mix(in srgb,var(--ink) 8%,var(--bg))}
