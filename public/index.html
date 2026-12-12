@@ -765,7 +765,7 @@ $("intro").classList.add("open");
         st(2,iOS?t("「<b>Safariで開く</b>」を選ぶ","Choose “<b>Open in Safari</b>”"):t("「<b>他のアプリで開く</b>」または「<b>Chromeで開く</b>」を選ぶ","Choose “<b>Open in other app</b>” or “<b>Open in Chrome</b>”"))+
         st(3,t("開いたら、もう一度「追加のしかた」を押してください","Once it opens, tap “How to add” again"));cp=true}
     else if(iOS){$("a2h").textContent=t("ホーム画面に追加する","Add to Home Screen");
-      var pos=iPad?"top":/CriOS/.test(ua)?"tl":alt?"":"bot",
+      var pos=iPad?"top":"",
         where=pos=="top"?t("画面の右上の","The "):pos=="tl"?t("画面の左上(アドレスバーの左)の","The "):pos=="bot"?t("画面の下の","The "):t("","The "),
         tail=pos=="top"?"":t("。画面の上か下にあります。見つからないときは「…」の中にあります",". It's at the top or bottom of the screen; if you can't see it, look under “…”"),
         enp=pos=="top"?" at the top right":pos=="tl"?" at the top left (left of the address bar)":pos=="bot"?" at the bottom":"";
