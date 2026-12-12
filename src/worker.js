@@ -153,6 +153,18 @@ function calIcs(url) {
   return new Response(L.join("\r\n"), { headers: { "Content-Type": "text/calendar; charset=utf-8", "Content-Disposition": 'inline; filename="stamp-reminders.ics"', "Cache-Control": "no-store" } });
 }
 
+// English link-preview card for the app link: /?lang=en  (crawlers do not run JS, so swap the meta tags here)
+const JA_DESC = "StamPON! は、毎日の小さな「できた!」にスタンプを押していく、スタンプカレンダーです。";
+const EN_DESC = "StamPON! is a stamp calendar for collecting your small daily wins.";
+async function enCard(request, env) {
+  const res = await env.ASSETS.fetch(request);
+  const ct = res.headers.get("Content-Type") || "";
+  if (!res.ok || !ct.includes("text/html")) return res;
+  let t = await res.text();
+  t = t.split(JA_DESC).join(EN_DESC).split("/og/og_ja.png").join("/og/og_en.png").split('content="ja_JP"').join('content="en_US"');
+  return new Response(t, { status: 200, headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-cache" } });
+}
+
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
@@ -171,6 +183,7 @@ export default {
         return json({ error: "server" }, 500);
       }
     }
+    if ((url.pathname === "/" || url.pathname === "/index.html") && url.searchParams.get("lang") === "en" && request.method === "GET") return enCard(request, env);
     return env.ASSETS.fetch(request);
   },
 };
