@@ -169,7 +169,7 @@ async function enCard(request, env) {
 // Password check: the server keeps only a salted SHA-256 of the password (ADMIN_HASH), never the password itself.
 // A Worker secret ADMIN_KEY, if present, is also accepted.
 const ADMIN_SALT = "stampon-admin-v1:";
-const ADMIN_HASH = ""; // hex of sha256(ADMIN_SALT + password); filled in once
+const ADMIN_HASH = "e4137ee0acc5a5674e00a019d6f539fdaa5d6c03190327c8cc0fbf3b01faaf24"; // hex of sha256(ADMIN_SALT + password); filled in once
 async function sha256hex(t) {
   const d = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(t));
   return [...new Uint8Array(d)].map((b) => b.toString(16).padStart(2, "0")).join("");
