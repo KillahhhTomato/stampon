@@ -18,6 +18,7 @@ function init(db) {
       db.prepare(
         "CREATE TABLE IF NOT EXISTS feedback (id INTEGER PRIMARY KEY AUTOINCREMENT, created INTEGER NOT NULL, kind TEXT NOT NULL, msg TEXT NOT NULL, contact TEXT NOT NULL DEFAULT '', lang TEXT NOT NULL DEFAULT '', ua TEXT NOT NULL DEFAULT '', iph TEXT NOT NULL DEFAULT '')"
       ),
+      db.prepare("CREATE TABLE IF NOT EXISTS rl (k TEXT PRIMARY KEY, n INTEGER NOT NULL, w INTEGER NOT NULL)"),
     ]).catch((e) => {
       ready = null;
       throw e;
@@ -33,7 +34,28 @@ function json(obj, status = 200) {
   });
 }
 
+// Fixed-window rate limit per (action, source). Source is a short hash of the IP; entries are purged after a day.
+// If the IP header is missing (local testing) no limit is applied.
+async function limited(request, env, action, max, windowMs, peek = false) {
+  const ip = request.headers.get("cf-connecting-ip");
+  if (!ip) return false;
+  const k = action + "|" + (await sha("rl|" + ip));
+  const now = Date.now();
+  if (peek) {
+    const r = await env.DB.prepare("SELECT n, w FROM rl WHERE k = ?").bind(k).first();
+    return !!r && r.w >= now - windowMs && r.n >= max;
+  }
+  await env.DB
+    .prepare("INSERT INTO rl (k, n, w) VALUES (?, 1, ?) ON CONFLICT(k) DO UPDATE SET n = CASE WHEN w < ? THEN 1 ELSE n + 1 END, w = CASE WHEN w < ? THEN ? ELSE w END")
+    .bind(k, now, now - windowMs, now - windowMs, now)
+    .run();
+  const row = await env.DB.prepare("SELECT n FROM rl WHERE k = ?").bind(k).first();
+  if (Math.random() < 0.02) await env.DB.prepare("DELETE FROM rl WHERE w < ?").bind(now - 86400000).run();
+  return !!row && row.n > max;
+}
+
 async function readJson(request) {
+  if (Number(request.headers.get("content-length") || 0) > MAX_BODY) return { tooBig: true };
   const text = await request.text();
   if (text.length > MAX_BODY) return { tooBig: true };
   try {
@@ -59,6 +81,7 @@ async function vault(request, env, id) {
     const now = Date.now();
     let res;
     if (body.ver === 0) {
+      if (await limited(request, env, "vc", 10, 3600_000)) return json({ error: "rate_limited" }, 429);
       res = await db
         .prepare("INSERT INTO vaults (id, ver, data, created, updated) VALUES (?, 1, ?, ?, ?) ON CONFLICT(id) DO NOTHING")
         .bind(id, body.data, now, now)
@@ -87,6 +110,7 @@ async function ping(request, env) {
   const { body } = await readJson(request);
   const dev = body && typeof body.d === "string" ? body.d : "";
   if (!/^[0-9a-f]{16,40}$/.test(dev)) return json({ error: "bad_request" }, 400);
+  if (await limited(request, env, "pg", 60, 3600_000)) return json({ error: "rate_limited" }, 429);
   const day = new Date().toISOString().slice(0, 10);
   await env.DB
     .prepare("INSERT INTO pings (dev, day, s) VALUES (?, ?, ?) ON CONFLICT(dev, day) DO UPDATE SET s = max(s, excluded.s)")
@@ -123,6 +147,7 @@ async function feedback(request, env) {
     .bind(iph, now - 3600_000)
     .first();
   if (recent && recent.n >= 5) return json({ error: "rate_limited" }, 429);
+  await env.DB.prepare("UPDATE feedback SET iph = '' WHERE iph != '' AND created < ?").bind(now - 86400000).run();
   const ua = (request.headers.get("user-agent") || "").slice(0, 200);
   await env.DB
     .prepare("INSERT INTO feedback (created, kind, msg, contact, lang, ua, iph) VALUES (?, ?, ?, ?, ?, ?, ?)")
@@ -169,7 +194,11 @@ async function enCard(request, env) {
 // Password check: the server keeps only a salted SHA-256 of the password (ADMIN_HASH), never the password itself.
 // A Worker secret ADMIN_KEY, if present, is also accepted.
 const ADMIN_SALT = "stampon-admin-v1:";
-const ADMIN_HASH = "e4137ee0acc5a5674e00a019d6f539fdaa5d6c03190327c8cc0fbf3b01faaf24"; // hex of sha256(ADMIN_SALT + password); filled in once
+const ADMIN_HASH = ""; // legacy (fast hash). Accepted only while ADMIN_HASH2 is empty.
+// v2: the browser first stretches the password (PBKDF2, 600k iterations) and sends the result; the server keeps only
+// sha256(ADMIN_SALT2 + stretched). Even though this hash is in a public repo, every guess costs PBKDF2 work.
+const ADMIN_SALT2 = "stampon-admin-v2:";
+const ADMIN_HASH2 = "";
 async function sha256hex(t) {
   const d = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(t));
   return [...new Uint8Array(d)].map((b) => b.toString(16).padStart(2, "0")).join("");
@@ -180,8 +209,10 @@ function sameStr(a, b) {
   for (let i = 0; i < a.length; i++) d |= a.charCodeAt(i) ^ b.charCodeAt(i);
   return d === 0;
 }
-async function keyOk(given, env) {
-  if (!given) return false;
+async function keyOk(given, env, v) {
+  if (!given || given.length > 300) return false;
+  if (v === "2") return !!ADMIN_HASH2 && sameStr(await sha256hex(ADMIN_SALT2 + given), ADMIN_HASH2);
+  if (ADMIN_HASH2) return false; // legacy login is switched off once v2 is set
   let ok = false;
   if (ADMIN_HASH) ok = sameStr(await sha256hex(ADMIN_SALT + given), ADMIN_HASH);
   if (!ok && env.ADMIN_KEY) ok = sameStr(await sha256hex("k:" + given), await sha256hex("k:" + env.ADMIN_KEY));
@@ -189,12 +220,15 @@ async function keyOk(given, env) {
 }
 
 async function adminStats(request, env) {
-  if (!ADMIN_HASH && !env.ADMIN_KEY) return json({ error: "not_configured" }, 503);
-  if (!(await keyOk(request.headers.get("x-admin-key"), env))) {
+  if (!ADMIN_HASH2 && !ADMIN_HASH && !env.ADMIN_KEY) return json({ error: "not_configured" }, 503);
+  await init(env.DB);
+  if (request.headers.get("x-admin-v") === "2" && !ADMIN_HASH2) return json({ error: "v2_off" }, 400);
+  if (await limited(request, env, "adf", 10, 600_000, true)) return json({ error: "rate_limited" }, 429);
+  if (!(await keyOk(request.headers.get("x-admin-key"), env, request.headers.get("x-admin-v")))) {
+    await limited(request, env, "adf", 10, 600_000);
     await new Promise((r) => setTimeout(r, 800));
     return json({ error: "denied" }, 401);
   }
-  await init(env.DB);
   const q = (sql) => env.DB.prepare(sql).all().then((r) => r.results || []);
   const [daily, news, total, wau, ret, fb] = await Promise.all([
     q("SELECT day, COUNT(*) AS u, SUM(CASE WHEN s>0 THEN 1 ELSE 0 END) AS s FROM pings WHERE day >= date('now','-29 day') GROUP BY day ORDER BY day"),
@@ -224,12 +258,15 @@ input,button{font:inherit;padding:10px 12px;border-radius:12px;border:1px solid 
 <div id="out" hidden></div>
 <details id="gen" class="card" style="margin-top:14px"><summary style="cursor:pointer">はじめての設定: パスワードを変換する</summary>
 <p class="note">新しいパスワードを入れて「変換」を押すと、英数字の文字列が出ます。この文字列は、元のパスワードに戻せません。文字列だけを、Claudeに伝えてください。入力したパスワードは、このページの外に出ません。</p>
-<input id="pw" type="text" placeholder="新しいパスワード(16文字以上)" style="width:100%;box-sizing:border-box"> <p><button id="hb">変換</button></p>
+<input id="pw" type="text" placeholder="新しいパスワード(16文字以上・長いほど安全)" style="width:100%;box-sizing:border-box"> <p><button id="hb">変換</button></p>
 <input id="hx" readonly placeholder="ここに文字列が出ます" style="width:100%;box-sizing:border-box;font-size:12px" onclick="this.select()"></details>
 <script>
 var K="";function $(i){return document.getElementById(i)}
-function go(){K=$("k").value||sessionStorage.getItem("adm")||"";if(!K)return;$("err").textContent="";
- fetch("/api/admin/stats",{method:"POST",headers:{"x-admin-key":K},cache:"no-store"}).then(function(r){
+function stretch(pw){var e=new TextEncoder();return crypto.subtle.importKey("raw",e.encode(pw),"PBKDF2",false,["deriveBits"]).then(function(k){return crypto.subtle.deriveBits({name:"PBKDF2",salt:e.encode("stampon-admin-v2"),iterations:600000,hash:"SHA-256"},k,256)}).then(function(b){return Array.from(new Uint8Array(b)).map(function(x){return("0"+x.toString(16)).slice(-2)}).join("")})}
+function post(key,v){var h={"x-admin-key":key};if(v)h["x-admin-v"]=v;return fetch("/api/admin/stats",{method:"POST",headers:h,cache:"no-store"})}
+function go(){K=$("k").value||sessionStorage.getItem("adm")||"";if(!K)return;$("err").textContent="確認中…";
+ stretch(K).then(function(sk){return post(sk,"2")}).then(function(r){return r.status==400?post(K,""):r}).then(function(r){
+  if(r.status==429){$("err").textContent="失敗が続いたため、10分ほど待ってください";return null}
   if(r.status==401){sessionStorage.removeItem("adm");$("err").textContent="パスワードが違います";return null}
   if(r.status==503){$("err").textContent="まだパスワードが設定されていません(下の「はじめての設定」を使います)";return null}
   return r.json()}).then(function(d){if(!d)return;sessionStorage.setItem("adm",K);$("gate").hidden=true;draw(d)}).catch(function(){$("err").textContent="読み込めませんでした"})}
@@ -248,12 +285,12 @@ function draw(d){var m={},n={};d.daily.forEach(function(x){m[x.day]=x});d.news.f
  h+='</div><p><button id="out2">閉じる</button></p>';$("out").innerHTML=h;$("out").hidden=false;
  d.fb.forEach(function(f,i){$("f"+i).textContent=f.msg});
  $("out2").onclick=function(){sessionStorage.removeItem("adm");location.reload()}}
-$("hb").onclick=function(){var v=$("pw").value;if(v.length<12){$("hx").value="12文字以上にしてください";return}
- crypto.subtle.digest("SHA-256",new TextEncoder().encode("stampon-admin-v1:"+v)).then(function(b){$("hx").value=Array.from(new Uint8Array(b)).map(function(x){return("0"+x.toString(16)).slice(-2)}).join("");$("hx").select()})};
+$("hb").onclick=function(){var v=$("pw").value;if(v.length<16){$("hx").value="16文字以上にしてください";return}
+ $("hx").value="変換中…";stretch(v).then(function(sk){return crypto.subtle.digest("SHA-256",new TextEncoder().encode("stampon-admin-v2:"+sk))}).then(function(b){$("hx").value=Array.from(new Uint8Array(b)).map(function(x){return("0"+x.toString(16)).slice(-2)}).join("");$("hx").select()})};
 $("go").onclick=go;$("k").onkeydown=function(e){if(e.key=="Enter")go()};if(sessionStorage.getItem("adm")){$("k").value=sessionStorage.getItem("adm");go()}
 </script></body></html>`;
 
-export default {
+const worker = {
   async fetch(request, env) {
     const url = new URL(request.url);
     if (url.pathname === "/cal/reminders.ics") return calIcs(url);
@@ -279,5 +316,25 @@ export default {
     }
     if ((url.pathname === "/" || url.pathname === "/index.html") && url.searchParams.get("lang") === "en" && request.method === "GET") return enCard(request, env);
     return env.ASSETS.fetch(request);
+  },
+};
+
+// Security headers on every response (static assets included).
+function secure(res, url) {
+  const r = new Response(res.body, res);
+  const h = r.headers;
+  const set = (k, v) => { if (!h.has(k)) h.set(k, v); };
+  set("X-Content-Type-Options", "nosniff");
+  set("Referrer-Policy", "strict-origin-when-cross-origin");
+  set("X-Frame-Options", url.pathname.startsWith("/admin") ? "DENY" : "SAMEORIGIN");
+  set("Permissions-Policy", "camera=(), microphone=(), geolocation=(), payment=()");
+  set("Strict-Transport-Security", "max-age=15552000");
+  return r;
+}
+
+export default {
+  async fetch(request, env) {
+    const res = await worker.fetch(request, env);
+    return secure(res, new URL(request.url));
   },
 };
