@@ -165,10 +165,86 @@ async function enCard(request, env) {
   return new Response(t, { status: 200, headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-cache" } });
 }
 
+// ---- /admin : private usage dashboard (aggregate numbers only; password = Worker secret ADMIN_KEY) ----
+async function keyOk(given, secret) {
+  if (!secret || !given) return false;
+  const enc = new TextEncoder();
+  const [a, b] = await Promise.all([crypto.subtle.digest("SHA-256", enc.encode(given)), crypto.subtle.digest("SHA-256", enc.encode(secret))]);
+  const x = new Uint8Array(a), y = new Uint8Array(b);
+  let d = 0;
+  for (let i = 0; i < x.length; i++) d |= x[i] ^ y[i];
+  return d === 0;
+}
+
+async function adminStats(request, env) {
+  if (!env.ADMIN_KEY) return json({ error: "not_configured" }, 503);
+  if (!(await keyOk(request.headers.get("x-admin-key"), env.ADMIN_KEY))) {
+    await new Promise((r) => setTimeout(r, 800));
+    return json({ error: "denied" }, 401);
+  }
+  await init(env.DB);
+  const q = (sql) => env.DB.prepare(sql).all().then((r) => r.results || []);
+  const [daily, news, total, wau, ret, fb] = await Promise.all([
+    q("SELECT day, COUNT(*) AS u, SUM(CASE WHEN s>0 THEN 1 ELSE 0 END) AS s FROM pings WHERE day >= date('now','-29 day') GROUP BY day ORDER BY day"),
+    q("SELECT first_day AS day, COUNT(*) AS n FROM (SELECT dev, MIN(day) AS first_day FROM pings GROUP BY dev) WHERE first_day >= date('now','-29 day') GROUP BY first_day"),
+    q("SELECT COUNT(DISTINCT dev) AS n FROM pings"),
+    q("SELECT COUNT(DISTINCT dev) AS n FROM pings WHERE day >= date('now','-6 day')"),
+    q("SELECT COUNT(*) AS base, SUM(CASE WHEN last_day >= date(first_day,'+7 day') THEN 1 ELSE 0 END) AS kept, SUM(CASE WHEN last_day > first_day THEN 1 ELSE 0 END) AS back FROM (SELECT dev, MIN(day) AS first_day, MAX(day) AS last_day FROM pings GROUP BY dev) WHERE first_day <= date('now','-7 day')"),
+    q("SELECT created, kind, msg, contact, lang FROM feedback ORDER BY id DESC LIMIT 20"),
+  ]);
+  return json({ daily, news, total: total[0]?.n || 0, wau: wau[0]?.n || 0, ret: ret[0] || { base: 0, kept: 0, back: 0 }, fb });
+}
+
+const ADMIN_HTML = `<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>StamPON! admin</title>
+<style>
+body{margin:0;font:15px/1.5 -apple-system,"Hiragino Sans",sans-serif;background:#f1f2f8;color:#222a44;padding:18px 14px 60px;max-width:760px;margin-inline:auto}
+h1{font-size:20px;margin:6px 0 14px}h2{font-size:15px;margin:22px 0 8px}
+.card{background:#fff;border-radius:16px;padding:14px 16px;box-shadow:0 2px 10px #0001}
+.kpi{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}.kpi div{background:#fff;border-radius:14px;padding:12px 14px;box-shadow:0 2px 10px #0001}
+.kpi b{display:block;font-size:26px}.kpi span{font-size:12px;color:#6b7390}
+input,button{font:inherit;padding:10px 12px;border-radius:12px;border:1px solid #c9cde0}button{background:#222a44;color:#fff;border:0;cursor:pointer}
+.bar{display:flex;align-items:center;gap:8px;font-size:12px;margin:3px 0}.bar .t{position:relative;display:block;height:14px;border-radius:7px;background:#8a6fd1;flex:none}.bar .t i{position:absolute;left:0;top:0;height:100%;background:#e7b84a;border-radius:7px}
+.bar em{font-style:normal;width:44px;color:#6b7390;flex:none}.bar u{text-decoration:none;color:#6b7390;width:60px;flex:none}
+.fb{border-top:1px solid #e3e5f0;padding:8px 0;font-size:13px;white-space:pre-wrap;word-break:break-word}.fb small{color:#6b7390;display:block}
+.err{color:#c0392b;margin-top:8px}.note{font-size:12px;color:#6b7390;margin-top:6px}
+</style></head><body><h1>StamPON! 利用状況</h1>
+<div id="gate" class="card"><input id="k" type="password" placeholder="パスワード" autocomplete="current-password" style="width:60%"> <button id="go">開く</button><div id="err" class="err"></div></div>
+<div id="out" hidden></div>
+<script>
+var K="";function $(i){return document.getElementById(i)}
+function go(){K=$("k").value||sessionStorage.getItem("adm")||"";if(!K)return;$("err").textContent="";
+ fetch("/api/admin/stats",{method:"POST",headers:{"x-admin-key":K},cache:"no-store"}).then(function(r){
+  if(r.status==401){sessionStorage.removeItem("adm");$("err").textContent="パスワードが違います";return null}
+  if(r.status==503){$("err").textContent="まだ設定されていません(ADMIN_KEY を登録してください)";return null}
+  return r.json()}).then(function(d){if(!d)return;sessionStorage.setItem("adm",K);$("gate").hidden=true;draw(d)}).catch(function(){$("err").textContent="読み込めませんでした"})}
+function esc(t){return String(t).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+function mkdays(){var a=[],t=new Date();for(var i=29;i>=0;i--){var d=new Date(t.getTime()-i*864e5);a.push(d.toISOString().slice(0,10))}return a}
+function draw(d){var m={},n={};d.daily.forEach(function(x){m[x.day]=x});d.news.forEach(function(x){n[x.day]=x.n});
+ var days=mkdays(),max=1;days.forEach(function(k){if(m[k]&&m[k].u>max)max=m[k].u});
+ var r=d.ret,pct=r.base?Math.round(100*r.kept/r.base):null,back=r.base?Math.round(100*r.back/r.base):null,td=m[days[29]]||{u:0,s:0};
+ var h='<div class="kpi"><div><b>'+d.total+'</b><span>これまでの端末数</span></div><div><b>'+d.wau+'</b><span>直近7日に使った端末</span></div><div><b>'+td.u+'</b><span>今日(UTC)の端末数</span></div><div><b>'+(pct===null?"–":pct+"%")+'</b><span>7日後にも使っている割合(対象 '+r.base+' 台)</span></div></div>';
+ if(back!==null)h+='<div class="note">初めて開いた日から数日後に、もう一度開いた端末の割合: '+back+'%</div>';
+ h+='<h2>日ごとの端末数(紫)。そのうち、クラウド同期オンの分(黄)。新=その日に初めて来た端末</h2><div class="card">';
+ days.forEach(function(k){var x=m[k]||{u:0,s:0};h+='<div class="bar"><em>'+k.slice(5)+'</em><span class="t" style="width:'+Math.round(x.u/max*52)+'%"><i style="width:'+(x.u?Math.round(x.s/x.u*100):0)+'%"></i></span><u>'+x.u+' / 同期'+x.s+(n[k]?' / 新'+n[k]:'')+'</u></div>'});
+ h+='</div><div class="note">日付は UTC です(アメリカ西海岸では、夕方に日付が変わります)。</div><h2>最近のフィードバック</h2><div class="card">';
+ if(!d.fb.length)h+='<div class="note">まだありません</div>';
+ d.fb.forEach(function(f,i){h+='<div class="fb"><small>'+new Date(f.created).toLocaleString("ja-JP")+' · '+esc(f.kind)+' · '+esc(f.lang)+(f.contact?' · '+esc(f.contact):'')+'</small><span id="f'+i+'"></span></div>'});
+ h+='</div><p><button id="out2">閉じる</button></p>';$("out").innerHTML=h;$("out").hidden=false;
+ d.fb.forEach(function(f,i){$("f"+i).textContent=f.msg});
+ $("out2").onclick=function(){sessionStorage.removeItem("adm");location.reload()}}
+$("go").onclick=go;$("k").onkeydown=function(e){if(e.key=="Enter")go()};if(sessionStorage.getItem("adm")){$("k").value=sessionStorage.getItem("adm");go()}
+</script></body></html>`;
+
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
     if (url.pathname === "/cal/reminders.ics") return calIcs(url);
+    if (url.pathname === "/admin" || url.pathname === "/admin/") {
+      return new Response(ADMIN_HTML, { headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-store", "x-robots-tag": "noindex, nofollow" } });
+    }
+    if (url.pathname === "/api/admin/stats" && request.method === "POST") {
+      try { if (!env.DB) return json({ error: "no_db" }, 503); return await adminStats(request, env); } catch (e) { return json({ error: "server" }, 500); }
+    }
     if (url.pathname.startsWith("/api/")) {
       try {
         if (!env.DB) return json({ error: "no_db" }, 503);
