@@ -166,19 +166,31 @@ async function enCard(request, env) {
 }
 
 // ---- /admin : private usage dashboard (aggregate numbers only; password = Worker secret ADMIN_KEY) ----
-async function keyOk(given, secret) {
-  if (!secret || !given) return false;
-  const enc = new TextEncoder();
-  const [a, b] = await Promise.all([crypto.subtle.digest("SHA-256", enc.encode(given)), crypto.subtle.digest("SHA-256", enc.encode(secret))]);
-  const x = new Uint8Array(a), y = new Uint8Array(b);
+// Password check: the server keeps only a salted SHA-256 of the password (ADMIN_HASH), never the password itself.
+// A Worker secret ADMIN_KEY, if present, is also accepted.
+const ADMIN_SALT = "stampon-admin-v1:";
+const ADMIN_HASH = ""; // hex of sha256(ADMIN_SALT + password); filled in once
+async function sha256hex(t) {
+  const d = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(t));
+  return [...new Uint8Array(d)].map((b) => b.toString(16).padStart(2, "0")).join("");
+}
+function sameStr(a, b) {
+  if (a.length !== b.length) return false;
   let d = 0;
-  for (let i = 0; i < x.length; i++) d |= x[i] ^ y[i];
+  for (let i = 0; i < a.length; i++) d |= a.charCodeAt(i) ^ b.charCodeAt(i);
   return d === 0;
+}
+async function keyOk(given, env) {
+  if (!given) return false;
+  let ok = false;
+  if (ADMIN_HASH) ok = sameStr(await sha256hex(ADMIN_SALT + given), ADMIN_HASH);
+  if (!ok && env.ADMIN_KEY) ok = sameStr(await sha256hex("k:" + given), await sha256hex("k:" + env.ADMIN_KEY));
+  return ok;
 }
 
 async function adminStats(request, env) {
-  if (!env.ADMIN_KEY) return json({ error: "not_configured" }, 503);
-  if (!(await keyOk(request.headers.get("x-admin-key"), env.ADMIN_KEY))) {
+  if (!ADMIN_HASH && !env.ADMIN_KEY) return json({ error: "not_configured" }, 503);
+  if (!(await keyOk(request.headers.get("x-admin-key"), env))) {
     await new Promise((r) => setTimeout(r, 800));
     return json({ error: "denied" }, 401);
   }
@@ -210,12 +222,16 @@ input,button{font:inherit;padding:10px 12px;border-radius:12px;border:1px solid 
 </style></head><body><h1>StamPON! 利用状況</h1>
 <div id="gate" class="card"><input id="k" type="password" placeholder="パスワード" autocomplete="current-password" style="width:60%"> <button id="go">開く</button><div id="err" class="err"></div></div>
 <div id="out" hidden></div>
+<details id="gen" class="card" style="margin-top:14px"><summary style="cursor:pointer">はじめての設定: パスワードを変換する</summary>
+<p class="note">新しいパスワードを入れて「変換」を押すと、英数字の文字列が出ます。この文字列は、元のパスワードに戻せません。文字列だけを、Claudeに伝えてください。入力したパスワードは、このページの外に出ません。</p>
+<input id="pw" type="text" placeholder="新しいパスワード(16文字以上)" style="width:100%;box-sizing:border-box"> <p><button id="hb">変換</button></p>
+<input id="hx" readonly placeholder="ここに文字列が出ます" style="width:100%;box-sizing:border-box;font-size:12px" onclick="this.select()"></details>
 <script>
 var K="";function $(i){return document.getElementById(i)}
 function go(){K=$("k").value||sessionStorage.getItem("adm")||"";if(!K)return;$("err").textContent="";
  fetch("/api/admin/stats",{method:"POST",headers:{"x-admin-key":K},cache:"no-store"}).then(function(r){
   if(r.status==401){sessionStorage.removeItem("adm");$("err").textContent="パスワードが違います";return null}
-  if(r.status==503){$("err").textContent="まだ設定されていません(ADMIN_KEY を登録してください)";return null}
+  if(r.status==503){$("err").textContent="まだパスワードが設定されていません(下の「はじめての設定」を使います)";return null}
   return r.json()}).then(function(d){if(!d)return;sessionStorage.setItem("adm",K);$("gate").hidden=true;draw(d)}).catch(function(){$("err").textContent="読み込めませんでした"})}
 function esc(t){return String(t).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
 function mkdays(){var a=[],t=new Date();for(var i=29;i>=0;i--){var d=new Date(t.getTime()-i*864e5);a.push(d.toISOString().slice(0,10))}return a}
@@ -232,6 +248,8 @@ function draw(d){var m={},n={};d.daily.forEach(function(x){m[x.day]=x});d.news.f
  h+='</div><p><button id="out2">閉じる</button></p>';$("out").innerHTML=h;$("out").hidden=false;
  d.fb.forEach(function(f,i){$("f"+i).textContent=f.msg});
  $("out2").onclick=function(){sessionStorage.removeItem("adm");location.reload()}}
+$("hb").onclick=function(){var v=$("pw").value;if(v.length<12){$("hx").value="12文字以上にしてください";return}
+ crypto.subtle.digest("SHA-256",new TextEncoder().encode("stampon-admin-v1:"+v)).then(function(b){$("hx").value=Array.from(new Uint8Array(b)).map(function(x){return("0"+x.toString(16)).slice(-2)}).join("");$("hx").select()})};
 $("go").onclick=go;$("k").onkeydown=function(e){if(e.key=="Enter")go()};if(sessionStorage.getItem("adm")){$("k").value=sessionStorage.getItem("adm");go()}
 </script></body></html>`;
 
