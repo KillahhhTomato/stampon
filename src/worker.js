@@ -198,7 +198,7 @@ const ADMIN_HASH = ""; // legacy (fast hash). Accepted only while ADMIN_HASH2 is
 // v2: the browser first stretches the password (PBKDF2, 600k iterations) and sends the result; the server keeps only
 // sha256(ADMIN_SALT2 + stretched). Even though this hash is in a public repo, every guess costs PBKDF2 work.
 const ADMIN_SALT2 = "stampon-admin-v2:";
-const ADMIN_HASH2 = "";
+const ADMIN_HASH2 = "b88834ed84a5458f88abb5643ac389959c10e05160bb06ae8fbfb313cf93f9c7";
 async function sha256hex(t) {
   const d = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(t));
   return [...new Uint8Array(d)].map((b) => b.toString(16).padStart(2, "0")).join("");
