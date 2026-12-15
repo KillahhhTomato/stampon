@@ -741,6 +741,12 @@ function introLinkUpdate(){var el=$("introLink");if(!el)return;var has=false;try
 
 function todayUpdate(){var b=$("todayBtn");if(!b)return;var n=new Date(),away=VIEW=="w"?(+WS!=+sunOf(n)):(Y!=n.getFullYear()||M!=n.getMonth());b.style.display=away?"":"none";document.querySelector("h1").classList.toggle("away",away)}
 $("todayBtn").addEventListener("click",function(){var n=new Date();now=n;if(VIEW=="w"){WS=sunOf(n)}else{Y=n.getFullYear();M=n.getMonth()}window.scrollTo(0,0);render()});
+// When the app comes back after the date changed (left open overnight), move "today" forward and redraw.
+// If the person was looking at the current month/week it follows to the new one; a month they chose themselves stays.
+function dayRoll(){var n=new Date();if(ymd(n)==ymd(now))return;var on=VIEW=="w"?(+WS==+sunOf(now)):(Y==now.getFullYear()&&M==now.getMonth());now=n;if(on){if(VIEW=="w")WS=sunOf(n);else{Y=n.getFullYear();M=n.getMonth()}}render()}
+document.addEventListener("visibilitychange",function(){if(!document.hidden)dayRoll()});
+window.addEventListener("pageshow",dayRoll);
+window.addEventListener("focus",dayRoll);
 var _render0=render;render=function(){_render0.apply(this,arguments);introLinkUpdate();todayUpdate();paintMk();try{window.__a2lab&&window.__a2lab();window.__nwlab&&window.__nwlab()}catch(e){}lgMark();try{var se=document.querySelector("#sync .st");if(se){var tx=se.textContent;["端末に保存","☁ 保存済み","⚠ 同期できません","この端末のみ保存"].forEach(function(ja){var en=EN[ja]||ja,st2=function(x){return x.replace(/^☁\s*/,"")};if(tx==st2(ja)||tx==st2(en))setSync(T(ja))})}}catch(e){}};introLinkUpdate();todayUpdate();lgMark();
 (function(){try{var m=location.search.match(/[?&]lang=(en|ja)(?=&|$)/);if(!m)return;if(!S.lang||S.lang=="auto")setLang(m[1]);var q=location.search.replace(/([?&])lang=(en|ja)(&|$)/,function(x,pf,l,tl){return tl?pf:""}).replace(/[?&]$/,"");history.replaceState(null,"",location.pathname+q+location.hash)}catch(e){}})();
 (function(){var en=L()=="en",KEYI="stampon-intro-v1",seen=0;if(!/^(www\.)?stampon\.app$/.test(location.hostname)){if(location.hash=="#intro-ja")en=false;else if(location.hash=="#intro-en")en=true}if(/[?&]from=about(&|$)/.test(location.search)){try{localStorage.setItem(KEYI,"1")}catch(e){}try{history.replaceState(null,"",location.pathname+location.hash)}catch(e){}}try{seen=localStorage.getItem(KEYI)}catch(e){}
