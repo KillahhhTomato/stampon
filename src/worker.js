@@ -54,6 +54,28 @@ async function limited(request, env, action, max, windowMs, peek = false) {
   return !!row && row.n > max;
 }
 
+// Cheap in-memory limiter for sync traffic. It costs no database rows (so normal syncing does not use up the daily
+// free write budget) and only lives as long as this Worker instance; it blunts bursts and id-guessing, not slow trickles.
+// The raw IP is only held in memory and is never stored.
+const memHits = new Map();
+function memLimited(request, action, max, windowMs) {
+  const ip = request.headers.get("cf-connecting-ip");
+  if (!ip) return false;
+  const now = Date.now();
+  const k = action + "|" + ip;
+  let e = memHits.get(k);
+  if (!e || e.w < now - windowMs) {
+    e = { n: 0, w: now };
+    memHits.set(k, e);
+    if (memHits.size > 5000) {
+      for (const [kk, v] of memHits) if (v.w < now - windowMs) memHits.delete(kk);
+      if (memHits.size > 5000) memHits.clear();
+    }
+  }
+  e.n++;
+  return e.n > max;
+}
+
 async function readJson(request) {
   if (Number(request.headers.get("content-length") || 0) > MAX_BODY) return { tooBig: true };
   const text = await request.text();
@@ -67,6 +89,9 @@ async function readJson(request) {
 
 async function vault(request, env, id) {
   const db = env.DB;
+  // Generous limits: normal use is a handful of calls per minute. Bursts and id-guessing get a 429.
+  const vmax = request.method === "GET" ? 120 : request.method === "DELETE" ? 10 : 60;
+  if (memLimited(request, "v" + request.method, vmax, 60_000)) return json({ error: "rate_limited" }, 429);
   if (request.method === "GET") {
     const row = await db.prepare("SELECT ver, data, updated FROM vaults WHERE id = ?").bind(id).first();
     if (!row) return json({ error: "not_found" }, 404);
@@ -112,6 +137,8 @@ async function ping(request, env) {
   if (!/^[0-9a-f]{16,40}$/.test(dev)) return json({ error: "bad_request" }, 400);
   if (await limited(request, env, "pg", 60, 3600_000)) return json({ error: "rate_limited" }, 429);
   const day = new Date().toISOString().slice(0, 10);
+  // Housekeeping: drop usage counts older than ~13 months (about 1 call in 200).
+  if (Math.random() < 0.005) await env.DB.prepare("DELETE FROM pings WHERE day < date('now','-400 day')").run();
   await env.DB
     .prepare("INSERT INTO pings (dev, day, s) VALUES (?, ?, ?) ON CONFLICT(dev, day) DO UPDATE SET s = max(s, excluded.s)")
     .bind(dev, day, body.s ? 1 : 0)
