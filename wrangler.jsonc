@@ -2,6 +2,8 @@
   "name": "stampon",
   "main": "src/worker.js",
   "compatibility_date": "2026-12-01",
+  // Every 5 minutes: send the optional daily nudge to people who turned it on (see src/push.js)
+  "triggers": { "crons": ["*/5 * * * *"] },
   "assets": {
     "directory": "./public",
     "binding": "ASSETS"

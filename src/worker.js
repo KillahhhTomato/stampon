@@ -3,6 +3,8 @@
 // - /api/ping    POST                 … anonymous daily-active count (random device id only)
 // Everything else is served from ./public (static assets).
 
+import { handlePush, pushSchema, runPush } from "./push.js";
+
 const MAX_BODY = 1_900_000; // D1 values must stay under 2 MB
 let ready = null;
 
@@ -19,6 +21,7 @@ function init(db) {
         "CREATE TABLE IF NOT EXISTS feedback (id INTEGER PRIMARY KEY AUTOINCREMENT, created INTEGER NOT NULL, kind TEXT NOT NULL, msg TEXT NOT NULL, contact TEXT NOT NULL DEFAULT '', lang TEXT NOT NULL DEFAULT '', ua TEXT NOT NULL DEFAULT '', iph TEXT NOT NULL DEFAULT '')"
       ),
       db.prepare("CREATE TABLE IF NOT EXISTS rl (k TEXT PRIMARY KEY, n INTEGER NOT NULL, w INTEGER NOT NULL)"),
+      ...pushSchema(db),
     ]).catch((e) => {
       ready = null;
       throw e;
@@ -335,6 +338,7 @@ const worker = {
         if (m) return await vault(request, env, m[1]);
         if (url.pathname === "/api/ping") return await ping(request, env);
         if (url.pathname === "/api/feedback") return await feedback(request, env);
+        if (url.pathname.startsWith("/api/push/")) return await handlePush(request, env, url, { json, readJson, limited, memLimited });
         if (url.pathname === "/api/health") return json({ ok: true });
         return json({ error: "not_found" }, 404);
       } catch (e) {
@@ -363,5 +367,13 @@ export default {
   async fetch(request, env) {
     const res = await worker.fetch(request, env);
     return secure(res, new URL(request.url));
+  },
+  // Runs every 5 minutes on the live site (cron triggers do not run on preview builds): sends the optional daily nudge.
+  async scheduled(event, env, ctx) {
+    ctx.waitUntil((async () => {
+      if (!env.DB) return;
+      await init(env.DB);
+      await runPush(env);
+    })());
   },
 };
