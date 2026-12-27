@@ -108,7 +108,7 @@ export async function sendPush(env, endpoint, detail = false) {
         Authorization: await vapidHeader(env, endpoint),
         TTL: "3600", // if it cannot be delivered within an hour it is not worth showing later
         Urgency: "normal",
-        Topic: "stampon-daily", // a newer nudge replaces one still waiting
+        // (no Topic header: Apple rejects it with BadWebPushTopic; the notification tag already merges repeats)
       },
     });
     if (detail) return { status: res.status, body: (await res.text().catch(() => "")).slice(0, 200) };
