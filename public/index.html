@@ -601,7 +601,7 @@ function pushBox(){
     $("pushGo").disabled=true;msg(T("設定中…"));
     pushOn($("pushT").value||"21:00").then(function(){pushSeenDay="";pushBox();pushSeen()}).catch(function(e){$("pushGo").disabled=false;msg(e&&e.message=="denied"?T("通知が許可されませんでした。"):T("設定できませんでした。時間をおいて、もう一度お試しください。"))});
   };
-  if($("pushTest"))$("pushTest").onclick=function(){msg("…");pushPost("test",{id:st.id}).then(function(r){msg(r.status>=200&&r.status<300?T("送りました。数秒で届きます（アプリを閉じて確認）"):"error "+(r.status||r.error))}).catch(function(){msg("error")})};
+  if($("pushTest"))$("pushTest").onclick=function(){msg("…");pushPost("test",{id:st.id}).then(function(r){msg(r.status>=200&&r.status<300?T("送りました。数秒で届きます（アプリを閉じて確認）"):"error "+(r.status||r.error)+" "+(r.reason||""))}).catch(function(){msg("error")})};
 }
 document.addEventListener("visibilitychange",pushSeen);window.addEventListener("pageshow",pushSeen);window.addEventListener("focus",pushSeen);
 window.addEventListener("load",function(){setTimeout(pushSeen,1500)});

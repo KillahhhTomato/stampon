@@ -100,7 +100,7 @@ export async function vapidHeader(env, endpoint, nowMs = Date.now()) {
 }
 
 // One content-less push. Returns the HTTP status (0 on network failure).
-export async function sendPush(env, endpoint) {
+export async function sendPush(env, endpoint, detail = false) {
   try {
     const res = await fetch(endpoint, {
       method: "POST",
@@ -111,8 +111,10 @@ export async function sendPush(env, endpoint) {
         Topic: "stampon-daily", // a newer nudge replaces one still waiting
       },
     });
+    if (detail) return { status: res.status, body: (await res.text().catch(() => "")).slice(0, 200) };
     return res.status;
-  } catch {
+  } catch (e) {
+    if (detail) return { status: 0, body: String(e && e.message).slice(0, 200) };
     return 0;
   }
 }
@@ -209,7 +211,8 @@ export async function handlePush(request, env, url, h) {
     if (await limited(request, env, "ptest", 10, 3600_000)) return json({ error: "rate_limited" }, 429);
     const row = await db.prepare("SELECT endpoint FROM push_subs WHERE id = ?").bind(id).first();
     if (!row) return json({ error: "unknown" }, 404);
-    return json({ status: await sendPush(env, row.endpoint) });
+    const d = await sendPush(env, row.endpoint, true);
+    return json({ status: d.status, reason: d.body });
   }
   return json({ error: "not_found" }, 404);
 }
