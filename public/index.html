@@ -605,6 +605,81 @@ function pushBox(){
 }
 document.addEventListener("visibilitychange",pushSeen);window.addEventListener("pageshow",pushSeen);window.addEventListener("focus",pushSeen);
 window.addEventListener("load",function(){setTimeout(pushSeen,1500)});
+
+/* ---- AI export (hidden menu): turns one month of records into plain text for an AI assistant. Built on the device; nothing is sent to the server. ---- */
+var AIK="stampon-ai-v1";
+var AIV={weather:["晴れ(太陽)","にじ(おだやか)","くもり時々晴れ","雨(しょんぼり)","雷(怒り)","不安(青緑のくも)"],
+ rating:["しかめ顔(いちばん低い)","ふつう顔","にっこり","大笑い(いちばん高い)"],pillow:["しかめ顔の枕(いちばん低い)","ふつう顔の枕","にっこりの枕","大笑いの枕(いちばん高い)"],
+ sport:["ヨガ","靴(歩く・走る)","筋トレ","ゴルフ","自転車","ダンス","クライミング"],alcohol:["ワイン","ビール","日本酒","カクテル","グミ(ひみつのスタンプ)","ウイスキー"],
+ hanamaru:["はなまる","星","リボン","ハート","コイン","ぶたの貯金箱"],meds:["貼り薬","薬びん","カプセル","錠剤","注射"],
+ selfcare:["ハートの宝石","スキンケア","目(アイケア)","はさみ(ヘアカットなど)","病院","歯(歯科)"],hobby:["考える人(アート・思索)","読書","映画","編み物","ギター(音楽)","バレエ"],
+ food:["サラダ","魚","肉","パン","チーズ","ケーキ","コーヒー"]};
+var AIKN={dot:"スタンプ(押した=1)",level:"濃さ4段階",weather:"天気・気分",rating:"4段階(顔)",pillow:"4段階(枕・睡眠)",sport:"運動",alcohol:"お酒",meds:"薬",hanamaru:"よくできました",selfcare:"セルフケア",hobby:"趣味",food:"食べ物"};
+var AIWD=["日","月","火","水","木","金","土"];
+var AIDEF="以下は、StamPON!(習慣と体調の記録アプリ)の1か月分の記録です。点数づけや批判はせず、「できたこと」に注目して読んでください。\n1. 前の月より増えたこと・続いたこと\n2. スタンプ・メモ・ひとことから読み取れる、気分や体調と行動のつながり\n3. 来月に無理なく試せる小さな工夫を1〜3個\nをやさしい言葉で教えてください。ヘルスデータなど、ほかに手元のデータがあれば、同じ日付どおしで突き合わせてください。";
+function aiSt(){try{return JSON.parse(localStorage.getItem(AIK))||{}}catch(e){return{}}}
+function aiSv(o){try{localStorage.setItem(AIK,JSON.stringify(o))}catch(e){}}
+function aiVal(c,v){if(c.kind=="dot")return"あり";if(c.kind=="level")return"濃さ"+v;var a=AIV[c.kind];return v+":"+((a&&a[v-1])||"")}
+function aiMonth(y,m){
+  var days=new Date(y,m+1,0).getDate(),t0=new Date(now.getFullYear(),now.getMonth(),now.getDate()),last=days;
+  if(y==t0.getFullYear()&&m==t0.getMonth())last=t0.getDate();else if(new Date(y,m,1)>t0)last=0;
+  var cats=S.cats.map(function(c){return C(c,y,m)}),st=cats.map(function(){return{n:0,dist:{},run:0,best:0,h1:0,h2:0}}),lines=[],notes=0;
+  for(var d=1;d<=last;d++){
+    var k=y+"-"+pad(m+1)+"-"+pad(d),rec=S.days[k]||{},parts=[],memos=[];
+    cats.forEach(function(c,i){var v=val(c,rec),o=rec[c.id];var q=st[i];
+      if(v>0){q.n++;q.run++;if(q.run>q.best)q.best=q.run;q.dist[v]=(q.dist[v]||0)+1;if(d<=15)q.h1++;else q.h2++;parts.push(c.name+"="+aiVal(c,v));if(o&&o.m)memos.push(c.name+"のメモ「"+o.m.replace(/\s+/g," ")+"」")}
+      else q.run=0});
+    var dn=rec._n&&rec._n.m?rec._n.m.replace(/\s+/g," "):"";if(dn)notes++;
+    lines.push(pad(m+1)+"/"+pad(d)+"("+AIWD[new Date(y,m,d).getDay()]+") "+(parts.length?parts.join(" / "):"記録なし")+(memos.length?" ・ "+memos.join(" ・ "):"")+(dn?" ・ 今日のひとこと「"+dn+"」":""))}
+  return{y:y,m:m,last:last,cats:cats,st:st,lines:lines,notes:notes};
+}
+function aiText(y,m,prompt){
+  var a=aiMonth(y,m),py=m?y:y-1,pm=m?m-1:11,b=aiMonth(py,pm),o=[];
+  o.push("# StamPON! 記録 "+y+"年"+(m+1)+"月"+(a.last<new Date(y,m+1,0).getDate()?"(〜"+(m+1)+"/"+a.last+" まで)":""));
+  o.push("");o.push("## 依頼");o.push(prompt||AIDEF);o.push("");
+  o.push("## このデータについて");
+  o.push("- 1日1行です。「カテゴリ名=値」は、その日に押したスタンプです。値は「数字:絵柄の説明」の形で、絵柄の説明はアイコンの絵柄を文字にしたものです。名前と合わせて読んでください。");
+  o.push("- 「記録なし」の日は、押していない日です(できなかった日とは限りません)。");
+  o.push("- 数字は絵柄の番号です。顔・枕の4段階は、大きいほど良い方向ですが、それ以外(天気・運動・お酒など)は絵柄の種類で、良し悪しの順ではありません。");
+  o.push("");o.push("## カテゴリ");
+  a.cats.forEach(function(c){var line="- "+c.name+"(種類:"+(AIKN[c.kind]||c.kind)+")";var arr=AIV[c.kind];
+    if(arr)line+=" 値: "+arr.map(function(x,i){return(i+1)+"="+x}).join(", ");else if(c.kind=="level")line+=" 値: 1(うすい)〜4(こい)";
+    o.push(line)});
+  o.push("");o.push("## 日ごとの記録");a.lines.forEach(function(x){o.push(x)});
+  o.push("");o.push("## 月のまとめ"+(a.last? "(記録できる日 "+a.last+"日)":""));
+  a.cats.forEach(function(c,i){var q=a.st[i],pq=b.st[i],dist="";
+    if(q.n&&c.kind!="dot"){dist=" 内訳: "+Object.keys(q.dist).sort().map(function(v){return aiVal(c,+v)+"×"+q.dist[v]}).join(", ")}
+    var prev=b.last?"(前の月: "+pq.n+"/"+b.last+"日)":"";
+    o.push("- "+c.name+": "+q.n+"日"+prev+" / 最長の連続 "+q.best+"日 / 前半(1〜15日) "+q.h1+"日・後半 "+q.h2+"日"+dist)});
+  o.push("- 今日のひとこと: "+a.notes+"日分");
+  return o.join("\n");
+}
+function aiBox(){
+  var b=$("aiBox");var on=false;try{on=localStorage.getItem("stampon-ai")=="1"}catch(e){}
+  if(!on){if(b)b.remove();return}
+  if(!b){b=document.createElement("div");b.id="aiBox";var anchor=$("remBox");anchor.parentNode.insertBefore(b,anchor)}
+  var st=aiSt(),ym=st.ym||(now.getFullYear()+"-"+pad(now.getMonth()+1));
+  b.innerHTML='<h3 style="margin:14px 0 4px;font-size:14px">AI分析用に書き出す <span class="hint" style="font-size:11px">(ひみつ)</span></h3>'+
+   '<p class="hint" style="text-align:left;margin:4px 0 8px">選んだ月の記録(スタンプ・メモ・今日のひとこと)を、AIに読ませやすい文章にします。端末の中で作るだけで、サーバーには送りません。</p>'+
+   '<div class="row" style="gap:8px;align-items:center"><label for="aiM" style="flex:none">月</label><input type="month" id="aiM" value="'+ym+'" style="flex:1"></div>'+
+   '<label for="aiP" class="hint" style="display:block;text-align:left;margin:8px 0 2px">AIへのお願い(書き換えできます)</label><textarea id="aiP" rows="5" style="width:100%;box-sizing:border-box"></textarea>'+
+   '<div class="row" style="gap:8px;margin-top:8px"><button class="btn alt" id="aiCp" style="flex:1">コピー</button><button class="btn alt" id="aiFl" style="flex:1">ファイルで保存</button></div>'+
+   '<p class="hint" id="aiMsg" style="text-align:left;margin:4px 0 8px"></p><details><summary class="hint" style="text-align:left">内容を見る</summary><textarea id="aiPv" rows="10" readonly style="width:100%;box-sizing:border-box;font-size:11px"></textarea></details>';
+  $("aiP").value=st.p||AIDEF;
+  var cur=function(){var v=$("aiM").value||ym,p=v.split("-");return[+p[0],+p[1]-1]};
+  var mk=function(){var c=cur(),t=aiText(c[0],c[1],$("aiP").value.trim()||AIDEF);$("aiPv").value=t;return t};
+  var msg=function(x){$("aiMsg").textContent=x};
+  var keep=function(){var s=aiSt();s.ym=$("aiM").value;s.p=$("aiP").value===AIDEF?"":$("aiP").value;aiSv(s)};
+  $("aiM").onchange=function(){keep();mk()};$("aiP").oninput=function(){keep();mk()};
+  $("aiCp").onclick=function(){var t=mk();
+    var fb=function(){var ta=$("aiPv");ta.removeAttribute("readonly");ta.select();ta.setSelectionRange(0,t.length);var ok=false;try{ok=document.execCommand("copy")}catch(e){}ta.setAttribute("readonly","");msg(ok?"コピーしました。AIの入力欄に貼り付けてください。":"コピーできませんでした。「内容を見る」から全文を選んでコピーしてください。")};
+    if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(function(){msg("コピーしました。AIの入力欄に貼り付けてください。")},fb);else fb()};
+  $("aiFl").onclick=function(){var t=mk(),c=cur(),name="stampon-"+c[0]+"-"+pad(c[1]+1)+".txt";
+    try{var f=new File([t],name,{type:"text/plain"});if(navigator.canShare&&navigator.canShare({files:[f]})){navigator.share({files:[f]}).catch(function(){});return}}catch(e){}
+    var u=URL.createObjectURL(new Blob([t],{type:"text/plain"})),a=document.createElement("a");a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(u)},4000);msg("ファイルを保存しました。")};
+  mk();
+}
+(function(){var n=0,tm=0;var h=document.querySelector("#scrim2 h2");if(!h)return;h.addEventListener("click",function(){n++;clearTimeout(tm);tm=setTimeout(function(){n=0},2500);if(n>=7){n=0;try{var on=localStorage.getItem("stampon-ai")=="1";if(on)localStorage.removeItem("stampon-ai");else localStorage.setItem("stampon-ai","1");aiBox();var b=$("aiBox");if(b)b.scrollIntoView({block:"center"})}catch(e){}}})})();
 function openSet(){
   $("mkBox").innerHTML=mkUI();
   $("srows").innerHTML=S.cats.map(function(c,i){
@@ -613,12 +688,11 @@ function openSet(){
   var rb=$("remBox");if(!rb){rb=document.createElement("div");rb.id="remBox";$("trashBox").parentNode.insertBefore(rb,$("trashBox"))}
   var any=S.cats.some(function(c){return c.rem&&c.rem.on&&c.rem.days.length});
   rb.innerHTML=any?'<button class="btn alt" id="icsGo">'+T("リマインダーをカレンダーに追加")+'</button><p class="hint" style="text-align:left;margin:4px 0 8px">'+T("ボタンを押すと「カレンダーに追加」の画面が開きます。「すべて追加」を押すと、毎週のリマインダーとして登録され、アプリを閉じていても通知されます。時間や曜日を変えたら、もう一度追加してください(古い予定はカレンダー側で削除)。")+'<br><a href="#" id="icsFile" style="color:inherit;opacity:.7">'+T("うまくいかないとき(ファイルで書き出す)")+'</a></p>':"";
-  try{pushBox()}catch(e){}
+  try{pushBox()}catch(e){}try{aiBox()}catch(e){}
   $("add").textContent=T("＋ カテゴリを追加")+" ("+S.cats.length+"/"+MAX+")";
   $("add").disabled=S.cats.length>=MAX;renderTrash();renderBackups();if(typeof renderCloud=="function")renderCloud();
   $("theme").value=S.theme=="soft"?"light":S.theme||"auto";$("wks").value=String(WK0());$("lang").value=S.lang||"auto";$("scrim2").classList.add("open");kUpgrade();
 }
-(function(){var n=0,tm=0;var h=document.querySelector("#scrim2 h2");if(!h)return;h.addEventListener("click",function(){n++;clearTimeout(tm);tm=setTimeout(function(){n=0},2500);if(n>=7){n=0;try{var on=localStorage.getItem("stampon-beta-push")=="1";if(on)localStorage.removeItem("stampon-beta-push");else localStorage.setItem("stampon-beta-push","1");pushBox();var b=$("pushBox");if(b)b.scrollIntoView({block:"center"})}catch(e){}}})})();
 $("gear").onclick=openSet;$("undo").onclick=undo;$("undo2").onclick=undo;
 $("add").onclick=function(){
   if(S.cats.length>=MAX)return;
