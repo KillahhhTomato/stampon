@@ -356,12 +356,27 @@ function norm(){
   if(!S.hob2){S.cats.forEach(function(c){if(c.kind=="hobby")for(var k in S.days){var o=S.days[k][c.id];if(o&&o.v>=5)o.v++}});S.hob2=true}
   if(!S.lv4){S.cats.forEach(function(c){if(c.kind=="level")for(var k in S.days){var o=S.days[k][c.id];if(o)o.v++}});S.lv4=true}
   S.cats.forEach(function(c){if(c.id=="gold"&&c.name=="お通じ")c.name="GUTヘルス";if(c.shape===undefined){if(c.id=="red")c.shape="drop";if(c.id=="med")c.shape="patch";if(c.id=="gold")c.shape="tri";if(c.id=="green")c.shape="heart"}})}
-norm();
+norm();logCats();
 var DOC=null, tm=null;
 var SYI={ok:'<svg viewBox="0 0 24 24"><path d="M7 18.5h10.5a4 4 0 0 0 .6-7.95A6 6 0 0 0 6.6 9.2 4.7 4.7 0 0 0 7 18.5Z"/><path d="m9.6 13.4 1.8 1.8 3.4-3.6"/></svg>',dev:'<svg viewBox="0 0 24 24"><rect x="7" y="3" width="10" height="18" rx="2.5"/><path d="M11 17.5h2"/></svg>',busy:'<svg viewBox="0 0 24 24"><path d="M7 18.5h10.5a4 4 0 0 0 .6-7.95A6 6 0 0 0 6.6 9.2 4.7 4.7 0 0 0 7 18.5Z" stroke-dasharray="2.5 2.5"/></svg>'},SYT=null;
 function setSync(s){var e=document.getElementById("sync");if(!e)return;var k=s=="…"?"busy":s==T("☁ 保存済み")?"ok":s==T("この端末のみ保存")?"dev":"";
   e.className="sync"+(k?"":" warn");e.title=s=="…"?"":s;e.innerHTML=(k?SYI[k]:"")+'<span class="st">'+esc(s=="…"?"":s.replace(/^☁\s*/,""))+'</span>'}
-var NOFP={days:1,del:1,ct:1,view:1,lastExport:1,firstSeen:1,recapSeen:1},FP="";
+var NOFP={days:1,del:1,ct:1,view:1,lastExport:1,firstSeen:1,recapSeen:1,log:1,catSnap:1},FP="";
+/* Category change history (for the AI export). catSnap = this device's last-seen category list; log = events, merged across devices. */
+function catSnapNow(){var o={};S.cats.forEach(function(c){o[c.id]=[c.name,c.kind,c.show===false?0:1]});return o}
+function logCats(){try{
+  var cur=catSnapNow(),old=S.catSnap,t=Date.now();S.log=S.log||[];
+  if(!old){S.catSnap=cur;if(!S.log.some(function(x){return x.e=="start"}))S.log.push({t:t,e:"start"});return}
+  var ev=[],id,a,b;
+  for(id in cur){a=old[id];b=cur[id];
+    if(!a)ev.push({e:"add",id:id,n:b[0],k:b[1]});
+    else{if(a[0]!==b[0])ev.push({e:"rename",id:id,a:a[0],b:b[0]});if(a[1]!==b[1])ev.push({e:"kind",id:id,n:b[0],a:a[1],b:b[1]});if(a[2]!==b[2])ev.push({e:b[2]?"show":"hide",id:id,n:b[0]})}}
+  for(id in old)if(!cur[id])ev.push({e:"del",id:id,n:old[id][0]});
+  if(!ev.length)return;
+  ev.forEach(function(x){x.t=t;var l=S.log[S.log.length-1];
+    if(x.e=="rename"&&l&&l.e=="rename"&&l.id==x.id&&t-l.t<120000){l.b=x.b;l.t=t;if(l.a===l.b)S.log.pop()}else S.log.push(x)});
+  S.log=S.log.slice(-200);S.catSnap=cur}catch(e){}}
+function logKey(x){return x.t+"|"+x.e+"|"+(x.id||"")+"|"+(x.a||"")+"|"+(x.b||"")}
 function fpNow(){var o={};for(var k in S)if(!NOFP[k])o[k]=S[k];return JSON.stringify(o)}
 function touch(k,id){var o=S.days[k]&&S.days[k][id],t=Date.now();if(o)o.t=t;else{S.del=S.del||{};S.del[k+"|"+id]=t}}
 function authNew(old){var t=Date.now(),del={},k,id;var od=(old&&old.del)||{};for(k in od)del[k]=od[k];var nd=S.del||{};for(k in nd)if(!del[k]||nd[k]>del[k])del[k]=nd[k];
@@ -369,7 +384,7 @@ function authNew(old){var t=Date.now(),del={},k,id;var od=(old&&old.del)||{};for
   if(old&&old.days)for(k in old.days)for(id in old.days[k])if(!(S.days[k]&&S.days[k][id]))del[k+"|"+id]=t;
   S.del=del;S.ct=t;FP=fpNow()}
 function save(){
-  var f=fpNow();if(f!==FP){FP=f;S.ct=Date.now()}
+  logCats();var f=fpNow();if(f!==FP){FP=f;S.ct=Date.now()}
   try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}
   if(typeof cloudKick=="function")cloudKick();
   if(DOC){clearTimeout(tm);setSync("…");tm=setTimeout(function(){DOC.set(JSON.parse(JSON.stringify(S))).then(function(){setSync(T("☁ 保存済み"))}).catch(function(){setSync(T("⚠ 同期できません"))})},600)}
@@ -616,65 +631,96 @@ var AIV={weather:["晴れ(太陽)","にじ(おだやか)","くもり時々晴れ
  food:["サラダ","魚","肉","パン","チーズ","ケーキ","コーヒー"]};
 var AIKN={dot:"スタンプ(押した=1)",level:"濃さ4段階",weather:"天気・気分",rating:"4段階(顔)",pillow:"4段階(枕・睡眠)",sport:"運動",alcohol:"お酒",meds:"薬",hanamaru:"よくできました",selfcare:"セルフケア",hobby:"趣味",food:"食べ物"};
 var AIWD=["日","月","火","水","木","金","土"];
-var AIDEF="以下は、StamPON!(習慣と体調の記録アプリ)の1か月分の記録です。点数づけや批判はせず、「できたこと」に注目して読んでください。\n1. 前の月より増えたこと・続いたこと\n2. スタンプ・メモ・ひとことから読み取れる、気分や体調と行動のつながり\n3. 来月に無理なく試せる小さな工夫を1〜3個\nをやさしい言葉で教えてください。ヘルスデータなど、ほかに手元のデータがあれば、同じ日付どおしで突き合わせてください。";
+function aiDef(n){var span=n==1?"1か月分":(n?n+"か月分":"全期間");return "以下は、StamPON!(習慣と体調の記録アプリ)の"+span+"の記録です。点数づけや批判はせず、「できたこと」に注目して読んでください。\n1. "+(n==1?"前の月より増えたこと・続いたこと":"月ごとの変化(増えたこと・続いたこと)")+"\n2. スタンプ・メモ・ひとことから読み取れる、気分や体調と行動のつながり\n3. 次の月に無理なく試せる小さな工夫を1〜3個\nをやさしい言葉で教えてください。ヘルスデータなど、ほかに手元のデータがあれば、同じ日付どおしで突き合わせてください。"}
 function aiSt(){try{return JSON.parse(localStorage.getItem(AIK))||{}}catch(e){return{}}}
 function aiSv(o){try{localStorage.setItem(AIK,JSON.stringify(o))}catch(e){}}
 function aiVal(c,v){if(c.kind=="dot")return"あり";if(c.kind=="level")return"濃さ"+v;var a=AIV[c.kind];return v+":"+((a&&a[v-1])||"")}
-function aiMonth(y,m){
+// o = {ex:{catId:1}, dn:bool}
+function aiMonth(y,m,o){
   var days=new Date(y,m+1,0).getDate(),t0=new Date(now.getFullYear(),now.getMonth(),now.getDate()),last=days;
   if(y==t0.getFullYear()&&m==t0.getMonth())last=t0.getDate();else if(new Date(y,m,1)>t0)last=0;
-  var cats=S.cats.map(function(c){return C(c,y,m)}),st=cats.map(function(){return{n:0,dist:{},run:0,best:0,h1:0,h2:0}}),lines=[],notes=0;
+  var cats=S.cats.filter(function(c){return !o.ex[c.id]}).map(function(c){return C(c,y,m)}),st=cats.map(function(){return{n:0,dist:{},run:0,best:0,h1:0,h2:0}}),lines=[],notes=0;
   for(var d=1;d<=last;d++){
     var k=y+"-"+pad(m+1)+"-"+pad(d),rec=S.days[k]||{},parts=[],memos=[];
-    cats.forEach(function(c,i){var v=val(c,rec),o=rec[c.id];var q=st[i];
-      if(v>0){q.n++;q.run++;if(q.run>q.best)q.best=q.run;q.dist[v]=(q.dist[v]||0)+1;if(d<=15)q.h1++;else q.h2++;parts.push(c.name+"="+aiVal(c,v));if(o&&o.m)memos.push(c.name+"のメモ「"+o.m.replace(/\s+/g," ")+"」")}
+    cats.forEach(function(c,i){var v=val(c,rec),ob=rec[c.id];var q=st[i];
+      if(v>0){q.n++;q.run++;if(q.run>q.best)q.best=q.run;q.dist[v]=(q.dist[v]||0)+1;if(d<=15)q.h1++;else q.h2++;parts.push(c.name+"="+aiVal(c,v));if(ob&&ob.m)memos.push(c.name+"のメモ「"+ob.m.replace(/\s+/g," ")+"」")}
       else q.run=0});
-    var dn=rec._n&&rec._n.m?rec._n.m.replace(/\s+/g," "):"";if(dn)notes++;
+    var dn=o.dn&&rec._n&&rec._n.m?rec._n.m.replace(/\s+/g," "):"";if(dn)notes++;
     lines.push(pad(m+1)+"/"+pad(d)+"("+AIWD[new Date(y,m,d).getDay()]+") "+(parts.length?parts.join(" / "):"記録なし")+(memos.length?" ・ "+memos.join(" ・ "):"")+(dn?" ・ 今日のひとこと「"+dn+"」":""))}
   return{y:y,m:m,last:last,cats:cats,st:st,lines:lines,notes:notes};
 }
-function aiText(y,m,prompt){
-  var a=aiMonth(y,m),py=m?y:y-1,pm=m?m-1:11,b=aiMonth(py,pm),o=[];
-  o.push("# StamPON! 記録 "+y+"年"+(m+1)+"月"+(a.last<new Date(y,m+1,0).getDate()?"(〜"+(m+1)+"/"+a.last+" まで)":""));
-  o.push("");o.push("## 依頼");o.push(prompt||AIDEF);o.push("");
-  o.push("## このデータについて");
-  o.push("- 1日1行です。「カテゴリ名=値」は、その日に押したスタンプです。値は「数字:絵柄の説明」の形で、絵柄の説明はアイコンの絵柄を文字にしたものです。名前と合わせて読んでください。");
-  o.push("- 「記録なし」の日は、押していない日です(できなかった日とは限りません)。");
-  o.push("- 数字は絵柄の番号です。顔・枕の4段階は、大きいほど良い方向ですが、それ以外(天気・運動・お酒など)は絵柄の種類で、良し悪しの順ではありません。");
-  o.push("");o.push("## カテゴリ");
-  a.cats.forEach(function(c){var line="- "+c.name+"(種類:"+(AIKN[c.kind]||c.kind)+")";var arr=AIV[c.kind];
+function aiMonths(y,m,n){
+  var a=[],cap=n||36,yy=y,mm=m;
+  if(!n){var first=null;for(var k in S.days){if(/^\d{4}-\d\d-/.test(k)&&(!first||k<first))first=k}
+    if(first){var fy=+first.slice(0,4),fm=+first.slice(5,7)-1;cap=Math.min(36,(y-fy)*12+(m-fm)+1)}else cap=1}
+  for(var i=0;i<cap;i++){a.unshift([yy,mm]);mm--;if(mm<0){mm=11;yy--}}
+  return a}
+function aiLog(ms,o){
+  var out=[],t1=new Date(ms[0][0],ms[0][1],1).getTime(),t2=new Date(ms[ms.length-1][0],ms[ms.length-1][1]+1,1).getTime(),start=null;
+  (S.log||[]).forEach(function(x){if(x.e=="start"){start=x.t;return}if(x.id&&o.ex[x.id])return;if(x.t<t1||x.t>=t2)return;
+    var d=ymd(x.t),tx={add:"カテゴリを追加: "+x.n+"("+(AIKN[x.k]||x.k)+")",del:"カテゴリを削除: "+x.n,rename:"名前を変更: "+x.a+" → "+x.b,kind:"種類を変更: "+x.n+"("+(AIKN[x.a]||x.a)+" → "+(AIKN[x.b]||x.b)+")",hide:"非表示にした: "+x.n,show:"再表示した: "+x.n}[x.e];if(tx)out.push("- "+d+" "+tx)});
+  return{lines:out,start:start}}
+function aiText(y,m,prompt,n,o){
+  o=o||{ex:{},dn:true,lg:true};var ms=aiMonths(y,m,n),all=ms.map(function(x,i){return aiMonth(x[0],x[1],o)}),lines=[];
+  var lab=function(x){return x[0]+"年"+(x[1]+1)+"月"},ttl=ms.length==1?lab(ms[0]):lab(ms[0])+"〜"+lab(ms[ms.length-1]),lastA=all[all.length-1];
+  lines.push("# StamPON! 記録 "+ttl+(lastA.last<new Date(y,m+1,0).getDate()?"(〜"+(m+1)+"/"+lastA.last+" まで)":""));
+  lines.push("");lines.push("## 依頼");lines.push(prompt||aiDef(n));lines.push("");
+  lines.push("## このデータについて");
+  lines.push("- 1日1行です。「カテゴリ名=値」は、その日に押したスタンプです。値は「数字:絵柄の説明」の形で、絵柄の説明はアイコンの絵柄を文字にしたものです。名前と合わせて読んでください。");
+  lines.push("- 「記録なし」の日は、押していない日です(できなかった日とは限りません)。");
+  lines.push("- 数字は絵柄の番号です。顔・枕の4段階は、大きいほど良い方向ですが、それ以外(天気・運動・お酒など)は絵柄の種類で、良し悪しの順ではありません。");
+  lines.push("");lines.push("## カテゴリ(現在)");
+  S.cats.filter(function(c){return !o.ex[c.id]}).forEach(function(c0){var c=C(c0,y,m);var line="- "+c.name+"(種類:"+(AIKN[c.kind]||c.kind)+")";var arr=AIV[c.kind];
     if(arr)line+=" 値: "+arr.map(function(x,i){return(i+1)+"="+x}).join(", ");else if(c.kind=="level")line+=" 値: 1(うすい)〜4(こい)";
-    o.push(line)});
-  o.push("");o.push("## 日ごとの記録");a.lines.forEach(function(x){o.push(x)});
-  o.push("");o.push("## 月のまとめ"+(a.last? "(記録できる日 "+a.last+"日)":""));
-  a.cats.forEach(function(c,i){var q=a.st[i],pq=b.st[i],dist="";
-    if(q.n&&c.kind!="dot"){dist=" 内訳: "+Object.keys(q.dist).sort().map(function(v){return aiVal(c,+v)+"×"+q.dist[v]}).join(", ")}
-    var prev=b.last?"(前の月: "+pq.n+"/"+b.last+"日)":"";
-    o.push("- "+c.name+": "+q.n+"日"+prev+" / 最長の連続 "+q.best+"日 / 前半(1〜15日) "+q.h1+"日・後半 "+q.h2+"日"+dist)});
-  o.push("- 今日のひとこと: "+a.notes+"日分");
-  return o.join("\n");
+    lines.push(line)});
+  if(o.lg){var g=aiLog(ms,o);lines.push("");lines.push("## カテゴリの変更履歴");
+    if(g.lines.length)g.lines.forEach(function(x){lines.push(x)});else lines.push("- この期間の変更は記録されていません");
+    lines.push("(変更履歴は"+(g.start?ymd(g.start):"この機能の導入")+"から記録しています。それ以前の追加・名前や種類の変更は分かりません。)")}
+  if(ms.length>1){lines.push("");lines.push("## 月別の記録日数(一覧)");
+    S.cats.filter(function(c){return !o.ex[c.id]}).forEach(function(c){var row=ms.map(function(x,i){var q=all[i],idx=-1;q.cats.forEach(function(cc,j){if(cc.id==c.id)idx=j});return (x[1]+1)+"月:"+(idx<0?0:q.st[idx].n)+"/"+q.last}).join("  ");lines.push("- "+c.name+"  "+row)})}
+  all.forEach(function(a,mi){
+    var b=mi>0?all[mi-1]:aiMonth(a.m?a.y:a.y-1,a.m?a.m-1:11,o);
+    lines.push("");lines.push("## "+a.y+"年"+(a.m+1)+"月 日ごとの記録");a.lines.forEach(function(x){lines.push(x)});
+    lines.push("");lines.push("## "+a.y+"年"+(a.m+1)+"月のまとめ"+(a.last?"(記録できる日 "+a.last+"日)":""));
+    a.cats.forEach(function(c,i){var q=a.st[i],pq=null;b.cats.forEach(function(cc,j){if(cc.id==c.id)pq=b.st[j]});var dist="";
+      if(q.n&&c.kind!="dot")dist=" 内訳: "+Object.keys(q.dist).sort().map(function(v){return aiVal(c,+v)+"×"+q.dist[v]}).join(", ");
+      var prev=(b.last&&pq)?"(前の月: "+pq.n+"/"+b.last+"日)":"";
+      lines.push("- "+c.name+": "+q.n+"日"+prev+" / 最長の連続 "+q.best+"日 / 前半(1〜15日) "+q.h1+"日・後半 "+q.h2+"日"+dist)});
+    if(o.dn)lines.push("- 今日のひとこと: "+a.notes+"日分")});
+  return lines.join("\n");
 }
 function aiBox(){
   var b=$("aiBox");var on=false;try{on=localStorage.getItem("stampon-ai")=="1"}catch(e){}
   if(!on){if(b)b.remove();return}
   if(!b){b=document.createElement("div");b.id="aiBox";var anchor=$("remBox");anchor.parentNode.insertBefore(b,anchor)}
-  var st=aiSt(),ym=st.ym||(now.getFullYear()+"-"+pad(now.getMonth()+1));
+  var st=aiSt(),ym=st.ym||(now.getFullYear()+"-"+pad(now.getMonth()+1)),ex=st.ex||{},rg=st.rg===undefined?1:st.rg,dnOn=st.dn!==0,lgOn=st.lg!==0;
   b.innerHTML='<h3 style="margin:14px 0 4px;font-size:14px">AI分析用に書き出す <span class="hint" style="font-size:11px">(ひみつ)</span></h3>'+
-   '<p class="hint" style="text-align:left;margin:4px 0 8px">選んだ月の記録(スタンプ・メモ・今日のひとこと)を、AIに読ませやすい文章にします。端末の中で作るだけで、サーバーには送りません。</p>'+
-   '<div class="row" style="gap:8px;align-items:center"><label for="aiM" style="flex:none">月</label><input type="month" id="aiM" value="'+ym+'" style="flex:1"></div>'+
+   '<p class="hint" style="text-align:left;margin:4px 0 8px">選んだ期間の記録(スタンプ・メモ・今日のひとこと)を、AIに読ませやすい文章にします。端末の中で作るだけで、サーバーには送りません。</p>'+
+   '<div class="row" style="gap:8px;align-items:center"><label for="aiM" style="flex:none">終わりの月</label><input type="month" id="aiM" value="'+ym+'" style="flex:1"></div>'+
+   '<div class="row" style="gap:8px;align-items:center;margin-top:6px"><label for="aiR" style="flex:none">期間</label><select id="aiR" style="flex:1">'+[[1,"1か月"],[3,"3か月"],[6,"6か月"],[0,"全期間(最大36か月)"]].map(function(x){return '<option value="'+x[0]+'"'+(x[0]==rg?" selected":"")+'>'+x[1]+'</option>'}).join("")+'</select></div>'+
+   '<p class="hint" style="text-align:left;margin:10px 0 2px">AIに渡す内容(チェックを外すと含めません)</p><div id="aiC">'+
+   S.cats.map(function(c,i){return '<label style="display:flex;gap:8px;align-items:center;padding:3px 0"><input type="checkbox" data-aic="'+esc(c.id)+'"'+(ex[c.id]?"":" checked")+'><span>'+esc(c.name)+'</span></label>'}).join("")+
+   '<label style="display:flex;gap:8px;align-items:center;padding:3px 0"><input type="checkbox" id="aiDn"'+(dnOn?" checked":"")+'><span>今日のひとこと</span></label>'+
+   '<label style="display:flex;gap:8px;align-items:center;padding:3px 0"><input type="checkbox" id="aiLg"'+(lgOn?" checked":"")+'><span>カテゴリの変更履歴</span></label></div>'+
    '<label for="aiP" class="hint" style="display:block;text-align:left;margin:8px 0 2px">AIへのお願い(書き換えできます)</label><textarea id="aiP" rows="5" style="width:100%;box-sizing:border-box"></textarea>'+
    '<div class="row" style="gap:8px;margin-top:8px"><button class="btn alt" id="aiCp" style="flex:1">コピー</button><button class="btn alt" id="aiFl" style="flex:1">ファイルで保存</button></div>'+
    '<p class="hint" id="aiMsg" style="text-align:left;margin:4px 0 8px"></p><details><summary class="hint" style="text-align:left">内容を見る</summary><textarea id="aiPv" rows="10" readonly style="width:100%;box-sizing:border-box;font-size:11px"></textarea></details>';
-  $("aiP").value=st.p||AIDEF;
+  $("aiP").value=st.p||aiDef(rg);
   var cur=function(){var v=$("aiM").value||ym,p=v.split("-");return[+p[0],+p[1]-1]};
-  var mk=function(){var c=cur(),t=aiText(c[0],c[1],$("aiP").value.trim()||AIDEF);$("aiPv").value=t;return t};
-  var msg=function(x){$("aiMsg").textContent=x};var lab=function(){var c=cur();return c[0]+"年"+(c[1]+1)+"月分"};
-  var keep=function(){var s=aiSt();s.ym=$("aiM").value;s.p=$("aiP").value===AIDEF?"":$("aiP").value;aiSv(s)};
-  $("aiM").onchange=function(){keep();mk();msg("")};$("aiP").oninput=function(){keep();mk();msg("")};
+  var rgv=function(){return +$("aiR").value};
+  var opts=function(){var e={};b.querySelectorAll("[data-aic]").forEach(function(x){if(!x.checked)e[x.dataset.aic]=1});return{ex:e,dn:$("aiDn").checked,lg:$("aiLg").checked}};
+  var mk=function(){var c=cur(),t=aiText(c[0],c[1],$("aiP").value.trim()||aiDef(rgv()),rgv(),opts());$("aiPv").value=t;return t};
+  var msg=function(x){$("aiMsg").textContent=x};
+  var lab=function(){var c=cur(),n=rgv();return n==1?c[0]+"年"+(c[1]+1)+"月分":c[0]+"年"+(c[1]+1)+"月までの"+(n?n+"か月分":"全期間")};
+  var keep=function(){var s2=aiSt(),o=opts();s2.ym=$("aiM").value;s2.rg=rgv();s2.ex=o.ex;s2.dn=o.dn?1:0;s2.lg=o.lg?1:0;var p=$("aiP").value;s2.p=(p===aiDef(1)||p===aiDef(3)||p===aiDef(6)||p===aiDef(0))?"":p;aiSv(s2)};
+  var upd=function(){keep();mk();msg("")};
+  $("aiM").onchange=upd;$("aiP").oninput=upd;$("aiDn").onchange=upd;$("aiLg").onchange=upd;
+  b.querySelectorAll("[data-aic]").forEach(function(x){x.onchange=upd});
+  $("aiR").onchange=function(){var p=$("aiP").value,wasDef=[1,3,6,0].some(function(n){return p===aiDef(n)});if(wasDef)$("aiP").value=aiDef(rgv());upd()};
   $("aiCp").onclick=function(){var t=mk();
     var fb=function(){var ta=$("aiPv");ta.removeAttribute("readonly");ta.select();ta.setSelectionRange(0,t.length);var ok=false;try{ok=document.execCommand("copy")}catch(e){}ta.setAttribute("readonly","");msg(ok?lab()+"をコピーしました。AIの入力欄に貼り付けてください。":"コピーできませんでした。「内容を見る」から全文を選んでコピーしてください。")};
     if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(function(){msg(lab()+"をコピーしました。AIの入力欄に貼り付けてください。")},fb);else fb()};
-  $("aiFl").onclick=function(){var t=mk(),c=cur(),name="stampon-"+c[0]+"-"+pad(c[1]+1)+".txt";
+  $("aiFl").onclick=function(){var t=mk(),c=cur(),name="stampon-"+c[0]+"-"+pad(c[1]+1)+(rgv()==1?"":"-"+(rgv()?rgv()+"m":"all"))+".txt";
     try{var f=new File([t],name,{type:"text/plain"});if(navigator.canShare&&navigator.canShare({files:[f]})){navigator.share({files:[f]}).catch(function(){});return}}catch(e){}
     var u=URL.createObjectURL(new Blob([t],{type:"text/plain"})),a=document.createElement("a");a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(u)},4000);msg(lab()+"のファイルを保存しました。")};
   mk();
@@ -1027,11 +1073,12 @@ function cmerge(Lo,Ro,join){
   for(k in ks){var a=LD[k]||{},b=RD[k]||{},ids={},rec={};for(id in a)ids[id]=1;for(id in b)ids[id]=1;
     for(id in ids){var x=a[id],y=b[id],tx=x?(x.t||0):-1,ty=y?(y.t||0):-1,p=tx>ty?x:(ty>tx?y:(y||x));if(!p)continue;if((del[k+"|"+id]||0)>(p.t||0))continue;rec[id]=JSON.parse(JSON.stringify(p))}
     if(Object.keys(rec).length)days[k]=rec}
+  var lg={},lo=[];[Lo.log,Ro.log].forEach(function(x){(x||[]).forEach(function(e){var q=logKey(e);if(!lg[q]){lg[q]=1;lo.push(e)}})});lo.sort(function(a,b){return a.t-b.t});out.log=lo.slice(-200);
   out.days=days;return out}
 function saveLocal(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 function viewSig(){return fpNow()+"|"+JSON.stringify(S.days,function(k,v){return k=="t"?undefined:v})}
 function applyRemote(M2){var typing=document.activeElement&&/INPUT|TEXTAREA/.test(document.activeElement.nodeName),sig0=viewSig();
-  S=M2;norm();FP=fpNow();saveLocal();try{checkRem()}catch(e){}if(viewSig()===sig0)return;applyTheme();applyLang();
+  S=M2;norm();S.catSnap=catSnapNow();FP=fpNow();saveLocal();try{checkRem()}catch(e){}if(viewSig()===sig0)return;applyTheme();applyLang();
   if($("scrim2").classList.contains("open")&&!typing)openSet();
   if(openD&&!typing)openSheet(openD);
   render()}
