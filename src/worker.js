@@ -372,8 +372,12 @@ export default {
   async scheduled(event, env, ctx) {
     ctx.waitUntil((async () => {
       if (!env.DB) return;
-      await init(env.DB);
-      await runPush(env);
+      // No schema setup here: the tables are created by the first normal request, and re-checking them every 5 minutes only costs CPU time.
+      try {
+        await runPush(env);
+      } catch (e) {
+        if (!/no such table/i.test(String(e && e.message))) throw e; // brand-new database nobody has visited yet: nothing to send
+      }
     })());
   },
 };
