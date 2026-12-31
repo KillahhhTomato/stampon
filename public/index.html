@@ -690,12 +690,13 @@ function aiText(y,m,prompt,n,o){
   return lines.join("\n");
 }
 function aiBox(){
-  var b=$("aiBox");var on=false;try{on=localStorage.getItem("stampon-ai")=="1"}catch(e){}
-  if(!on){if(b)b.remove();return}
+  var b=$("aiBox");
+  if(L()!="ja"){if(b)b.remove();return} // Japanese only for now (the prompt text is Japanese)
   if(!b){b=document.createElement("div");b.id="aiBox";var anchor=$("a2Btn");anchor.parentNode.insertBefore(b,anchor)}
   var st=aiSt(),ym=st.ym||(now.getFullYear()+"-"+pad(now.getMonth()+1)),ex=st.ex||{},rg=st.rg===undefined?1:st.rg,dnOn=st.dn!==0,lgOn=st.lg!==0;
-  b.innerHTML='<details id="aiD"'+(st.open?" open":"")+' style="margin:14px 0 4px"><summary style="cursor:pointer;font-size:14px;font-weight:700;padding:6px 0">AI分析 <span class="hint" style="font-size:11px;font-weight:400">(ひみつ)</span></summary>'+
+  b.innerHTML='<details id="aiD"'+(st.open?" open":"")+' style="margin:14px 0 4px"><summary style="cursor:pointer;font-size:14px;font-weight:700;padding:6px 0">AI分析</summary>'+
    '<p class="hint" style="text-align:left;margin:4px 0 8px">選んだ期間の記録(スタンプ・メモ・今日のひとこと)を、AIに読ませやすい文章にします。端末の中で作るだけで、サーバーには送りません。</p>'+
+   '<p class="hint" style="text-align:left;margin:0 0 8px">コピーした文章をChatGPTやClaudeなどに貼り付けると、その内容がそのAIサービスに渡ります。扱いは各サービスのルールによります。渡したくない項目(メモなど)は、下のチェックを外してください。AIの答えは参考で、医療上の助言ではありません。</p>'+
    '<div class="row" style="gap:8px;align-items:center"><label for="aiM" style="flex:none">終わりの月</label><input type="month" id="aiM" value="'+ym+'" style="flex:1"></div>'+
    '<div class="row" style="gap:8px;align-items:center;margin-top:6px"><label for="aiR" style="flex:none">期間</label><select id="aiR" style="flex:1">'+[[1,"1か月"],[3,"3か月"],[6,"6か月"],[0,"全期間(最大36か月)"]].map(function(x){return '<option value="'+x[0]+'"'+(x[0]==rg?" selected":"")+'>'+x[1]+'</option>'}).join("")+'</select></div>'+
    '<p class="hint" style="text-align:left;margin:10px 0 2px">AIに渡す内容(チェックを外すと含めません)</p><div id="aiC">'+
@@ -726,7 +727,6 @@ function aiBox(){
     var u=URL.createObjectURL(new Blob([t],{type:"text/plain"})),a=document.createElement("a");a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(u)},4000);msg(lab()+"のファイルを保存しました。")};
   mk();
 }
-(function(){var n=0,tm=0;var h=document.querySelector("#scrim2 h2");if(!h)return;h.addEventListener("click",function(){n++;clearTimeout(tm);tm=setTimeout(function(){n=0},2500);if(n>=7){n=0;try{var on=localStorage.getItem("stampon-ai")=="1";if(on)localStorage.removeItem("stampon-ai");else localStorage.setItem("stampon-ai","1");aiBox();var b=$("aiBox");if(b)b.scrollIntoView({block:"center"})}catch(e){}}})})();
 function openSet(){
   $("mkBox").innerHTML=mkUI();
   $("srows").innerHTML=S.cats.map(function(c,i){
@@ -1022,7 +1022,7 @@ $("intro").classList.add("open");
     $("nwList").innerHTML=list.map(function(it){var x=txt(it);return '<div class="nwi">'+(it.date?'<div class="nd">'+esc(String(it.date))+'</div>':"")+'<h3>'+esc(x.t)+'</h3><p>'+esc(x.b)+'</p></div>'}).join("");
     $("nwOk").onclick=function(){$("news").classList.remove("open");if(record){var a=rd()||[];list.forEach(function(it){if(a.indexOf(it.id)<0)a.push(it.id)});wr(a)}};
     $("news").classList.add("open")}
-  function load(cb){try{fetch("/news.json",{cache:"no-store"}).then(function(r){return r.ok?r.json():null}).then(function(j){var a=j&&j.items;cb(Array.isArray(a)?a.filter(function(it){return it&&typeof it.id=="string"&&(it.ja||it.en)}).slice(0,30):[])},function(){cb([])})}catch(e){cb([])}}
+  function load(cb){try{fetch("/news.json",{cache:"no-store"}).then(function(r){return r.ok?r.json():null}).then(function(j){var a=j&&j.items;cb(Array.isArray(a)?a.filter(function(it){return it&&typeof it.id=="string"&&(it.ja||it.en)&&(!it.only||it.only==L())}).slice(0,30):[])},function(){cb([])})}catch(e){cb([])}}
   var sample=[{id:"sample-2",date:"2026-12-12",ja:{t:"新しいスタンプが増えました",b:"「自分時間」にダンスのスタンプが入りました。\nカテゴリ設定からご確認ください。"},en:{t:"New stamps added",b:"A dance stamp was added to “Me time”.\nCheck it under category settings."}},{id:"sample-1",date:"2026-12-10",ja:{t:"左右スワイプで月・週を移動",b:"カレンダーを左右になぞると、前後の月や週に移動できます。"},en:{t:"Swipe to change month or week",b:"Swipe left or right on the calendar to move between months or weeks."}}];
   if(dev&&location.hash=="#news-test"){setTimeout(function(){openNews(sample,false)},400);return}
   var first=rd()===null&&!Object.keys(S.days).length;
