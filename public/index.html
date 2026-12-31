@@ -322,7 +322,7 @@ var EN={"カテゴリのリマインダー":"Category reminders","リマイン�
 var MN=["January","February","March","April","May","June","July","August","September","October","November","December"];
 var NM={"薬":"Meds","GUTヘルス":"Gut health","エクササイズ":"Exercise","セルフケア":"Self-Care","睡眠":"Sleep","よくできました":"Good job","自分時間":"Me time"};
 function L(){var l=(typeof S!=="undefined"&&S.lang)||"auto";if(l=="en")return "en";if(l=="ja")return "ja";return /^ja/i.test(navigator.language||"")?"ja":"en"}
-function T(s){return L()=="en"&&EN[s]!==undefined?EN[s]:s}
+function T(s){return L()=="en"?(EN[s]!==undefined?EN[s]:(typeof ENX!="undefined"&&ENX[s]!==undefined?ENX[s]:s)):s}
 function renameDefaults(){var en=L()=="en";S.cats.forEach(function(c){if(c.id=="joy"&&c.name=="ご機嫌時間")c.name="自分時間";if(c.id=="well"&&c.name=="Well done")c.name="Good job";if(c.id=="green"&&(c.name=="ウェルネス"||c.name=="Wellness"))c.name="セルフケア";for(var j in NM){if(en&&c.name==j)c.name=NM[j];else if(!en&&c.name==NM[j])c.name=j}})}
 var ORIG=new WeakMap();
 function applyLang(){
@@ -631,10 +631,31 @@ var AIV={weather:["晴れ(太陽)","にじ(おだやか)","くもり時々晴れ
  food:["サラダ","魚","肉","パン","チーズ","ケーキ","コーヒー"]};
 var AIKN={dot:"スタンプ(押した=1)",level:"濃さ4段階",weather:"天気・気分",rating:"4段階(顔)",pillow:"4段階(枕・睡眠)",sport:"運動",alcohol:"お酒",meds:"薬",hanamaru:"よくできました",selfcare:"セルフケア",hobby:"趣味",food:"食べ物"};
 var AIWD=["日","月","火","水","木","金","土"];
-function aiDef(n){var span=n==1?"1か月分":(n?n+"か月分":"全期間");return "以下は、StamPON!(習慣と体調の記録アプリ)の"+span+"の記録です。点数づけや批判はせず、「できたこと」に注目して読んでください。\n1. "+(n==1?"前の月より増えたこと・続いたこと":"月ごとの変化(増えたこと・続いたこと)")+"\n2. スタンプ・メモ・ひとことから読み取れる、気分や体調と行動のつながり\n3. 次の月に無理なく試せる小さな工夫を1〜3個\nをやさしい言葉で教えてください。最後に、私が自分の毎日をもう少し振り返れるような質問を1〜3個ください。ヘルスデータなど、ほかに手元のデータがあれば、同じ日付どおしで突き合わせてください。"}
+var AIWD_EN=["Sun","Mon","Tue","Wed","Thu","Fri","Sat"],AIMON=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+var AIV_EN={weather:["Sunny (sun)","Rainbow (calm)","Partly cloudy","Rain (down)","Thunder (angry)","Anxious (teal cloud)"],
+ rating:["Frowning face (lowest)","Neutral face","Smiling face","Big laugh (highest)"],pillow:["Frowning pillow (lowest)","Neutral pillow","Smiling pillow","Big-laugh pillow (highest)"],
+ sport:["Yoga","Shoes (walk/run)","Strength training","Golf","Cycling","Dance","Climbing"],alcohol:["Wine","Beer","Sake","Cocktail","Gummies (secret stamp)","Whiskey"],
+ hanamaru:["Hanamaru (well-done stamp)","Star","Ribbon","Heart","Coin","Piggy bank"],meds:["Patch","Pill bottle","Capsule","Tablet","Injection"],
+ selfcare:["Heart gem","Skincare","Eye (eye care)","Scissors (haircut etc.)","Hospital","Tooth (dentist)"],hobby:["The Thinker (art/reflection)","Reading","Movies","Knitting","Guitar (music)","Ballet"],
+ food:["Salad","Fish","Meat","Bread","Cheese","Cake","Coffee"]};
+var AIKN_EN={dot:"Stamp (pressed = 1)",level:"4 levels of intensity",weather:"Weather/mood",rating:"4 levels (faces)",pillow:"4 levels (pillow/sleep)",sport:"Exercise",alcohol:"Alcohol",meds:"Medication",hanamaru:"Well done",selfcare:"Self-care",hobby:"Hobby",food:"Food"};
+var ENX={"AI分析":"AI analysis",
+"選んだ期間の記録(スタンプ・メモ・今日のひとこと)を、AIに読ませやすい文章にします。端末の中で作るだけで、サーバーには送りません。":"Turns the records of the period you choose (stamps, notes, note of the day) into text that is easy for an AI to read. It is made on your device only and is not sent to our server.",
+"コピーした文章をChatGPTやClaudeなどに貼り付けると、その内容がそのAIサービスに渡ります。扱いは各サービスのルールによります。渡したくない項目(メモなど)は、下のチェックを外してください。AIの答えは参考で、医療上の助言ではありません。":"If you paste the copied text into ChatGPT, Claude or another AI service, its contents are handed to that service, and what happens to them follows that service's rules. Uncheck anything you don't want to share (such as notes) below. AI answers are for reference only and are not medical advice.",
+"終わりの月":"Last month","期間":"Period","1か月":"1 month","3か月":"3 months","6か月":"6 months","全期間(最大36か月)":"All time (up to 36 months)",
+"AIに渡す内容(チェックを外すと含めません)":"What to give the AI (uncheck to leave out)","すべて解除":"Clear all","すべて選択":"Select all",
+"カテゴリの変更履歴":"Category change history","AIへのお願い(書き換えできます)":"Request to the AI (you can edit it)","書き出す内容を確認する":"Preview what will be copied","ファイルで保存":"Save as file",
+"「AI分析」機能が追加されました！":"The \u201cAI analysis\u201d feature has been added!"};
+function aiE(){return L()=="en"}
+function aiV(k){return(aiE()?AIV_EN:AIV)[k]}
+function aiKN(k){return(aiE()?AIKN_EN:AIKN)[k]}
+function aiWD(i){return(aiE()?AIWD_EN:AIWD)[i]}
+function aiDef(n){
+  if(aiE()){var sp=n==1?"1 month":(n?n+" months":"the whole period");return "Below are StamPON! (a habit and wellbeing tracker) records for "+sp+". Please read them without scoring or criticizing, focusing on what I could do.\n1. "+(n==1?"What increased or continued compared with the previous month":"Changes by month (what increased or continued)")+"\n2. Connections between mood/health and actions that you can read from the stamps, notes and notes of the day\n3. 1-3 small things I could try next month without strain\nPlease explain in gentle, plain words. At the end, please ask me 1-3 questions that help me reflect a little more on my days. If I have other data (such as health data), compare it with this by matching the dates."}
+  var span=n==1?"1か月分":(n?n+"か月分":"全期間");return "以下は、StamPON!(習慣と体調の記録アプリ)の"+span+"の記録です。点数づけや批判はせず、「できたこと」に注目して読んでください。\n1. "+(n==1?"前の月より増えたこと・続いたこと":"月ごとの変化(増えたこと・続いたこと)")+"\n2. スタンプ・メモ・ひとことから読み取れる、気分や体調と行動のつながり\n3. 次の月に無理なく試せる小さな工夫を1〜3個\nをやさしい言葉で教えてください。最後に、私が自分の毎日をもう少し振り返れるような質問を1〜3個ください。ヘルスデータなど、ほかに手元のデータがあれば、同じ日付どおしで突き合わせてください。"}
 function aiSt(){try{return JSON.parse(localStorage.getItem(AIK))||{}}catch(e){return{}}}
 function aiSv(o){try{localStorage.setItem(AIK,JSON.stringify(o))}catch(e){}}
-function aiVal(c,v){if(c.kind=="dot")return"あり";if(c.kind=="level")return"濃さ"+v;var a=AIV[c.kind];return v+":"+((a&&a[v-1])||"")}
+function aiVal(c,v){if(c.kind=="dot")return aiE()?"yes":"あり";if(c.kind=="level")return(aiE()?"intensity ":"濃さ")+v;var a=aiV(c.kind);return v+":"+((a&&a[v-1])||"")}
 // o = {ex:{catId:1}, dn:bool}
 function aiMonth(y,m,o){
   var days=new Date(y,m+1,0).getDate(),t0=new Date(now.getFullYear(),now.getMonth(),now.getDate()),last=days;
@@ -643,10 +664,10 @@ function aiMonth(y,m,o){
   for(var d=1;d<=last;d++){
     var k=y+"-"+pad(m+1)+"-"+pad(d),rec=S.days[k]||{},parts=[],memos=[];
     cats.forEach(function(c,i){var v=val(c,rec),ob=rec[c.id];var q=st[i];
-      if(v>0){q.n++;q.run++;if(q.run>q.best)q.best=q.run;q.dist[v]=(q.dist[v]||0)+1;if(d<=15)q.h1++;else q.h2++;parts.push(c.name+"="+aiVal(c,v));if(ob&&ob.m)memos.push(c.name+"のメモ「"+ob.m.replace(/\s+/g," ")+"」")}
+      if(v>0){q.n++;q.run++;if(q.run>q.best)q.best=q.run;q.dist[v]=(q.dist[v]||0)+1;if(d<=15)q.h1++;else q.h2++;parts.push(c.name+"="+aiVal(c,v));if(ob&&ob.m)memos.push(aiE()?c.name+" note “"+ob.m.replace(/\s+/g," ")+"”":c.name+"のメモ「"+ob.m.replace(/\s+/g," ")+"」")}
       else q.run=0});
     var dn=o.dn&&rec._n&&rec._n.m?rec._n.m.replace(/\s+/g," "):"";if(dn)notes++;
-    lines.push(pad(m+1)+"/"+pad(d)+"("+AIWD[new Date(y,m,d).getDay()]+") "+(parts.length?parts.join(" / "):"記録なし")+(memos.length?" ・ "+memos.join(" ・ "):"")+(dn?" ・ 今日のひとこと「"+dn+"」":""))}
+    lines.push(pad(m+1)+"/"+pad(d)+"("+aiWD(new Date(y,m,d).getDay())+") "+(parts.length?parts.join(" / "):(aiE()?"no record":"記録なし"))+(memos.length?" ・ "+memos.join(" ・ "):"")+(dn?(aiE()?" ・ Note of the day “"+dn+"”":" ・ 今日のひとこと「"+dn+"」"):""))}
   return{y:y,m:m,last:last,cats:cats,st:st,lines:lines,notes:notes};
 }
 function aiMonths(y,m,n){
@@ -658,64 +679,63 @@ function aiMonths(y,m,n){
 function aiLog(ms,o){
   var out=[],t1=new Date(ms[0][0],ms[0][1],1).getTime(),t2=new Date(ms[ms.length-1][0],ms[ms.length-1][1]+1,1).getTime(),start=null;
   (S.log||[]).forEach(function(x){if(x.e=="start"){start=x.t;return}if(x.id&&o.ex[x.id])return;if(x.t<t1||x.t>=t2)return;
-    var d=ymd(x.t),tx={add:"カテゴリを追加: "+x.n+"("+(AIKN[x.k]||x.k)+")",del:"カテゴリを削除: "+x.n,rename:"名前を変更: "+x.a+" → "+x.b,kind:"種類を変更: "+x.n+"("+(AIKN[x.a]||x.a)+" → "+(AIKN[x.b]||x.b)+")",hide:"非表示にした: "+x.n,show:"再表示した: "+x.n}[x.e];if(tx)out.push("- "+d+" "+tx)});
+    var d=ymd(x.t),tx=(aiE()?{add:"Added category: "+x.n+" ("+(aiKN(x.k)||x.k)+")",del:"Deleted category: "+x.n,rename:"Renamed: "+x.a+" → "+x.b,kind:"Changed type: "+x.n+" ("+(aiKN(x.a)||x.a)+" → "+(aiKN(x.b)||x.b)+")",hide:"Hid: "+x.n,show:"Showed again: "+x.n}:{add:"カテゴリを追加: "+x.n+"("+(aiKN(x.k)||x.k)+")",del:"カテゴリを削除: "+x.n,rename:"名前を変更: "+x.a+" → "+x.b,kind:"種類を変更: "+x.n+"("+(aiKN(x.a)||x.a)+" → "+(aiKN(x.b)||x.b)+")",hide:"非表示にした: "+x.n,show:"再表示した: "+x.n})[x.e];if(tx)out.push("- "+d+" "+tx)});
   return{lines:out,start:start}}
 function aiText(y,m,prompt,n,o){
-  o=o||{ex:{},dn:true,lg:true};var ms=aiMonths(y,m,n),all=ms.map(function(x,i){return aiMonth(x[0],x[1],o)}),lines=[];
-  var lab=function(x){return x[0]+"年"+(x[1]+1)+"月"},ttl=ms.length==1?lab(ms[0]):lab(ms[0])+"〜"+lab(ms[ms.length-1]),lastA=all[all.length-1];
-  lines.push("# StamPON! 記録 "+ttl+(lastA.last<new Date(y,m+1,0).getDate()?"(〜"+(m+1)+"/"+lastA.last+" まで)":""));
-  lines.push("");lines.push("## はじめに(AIのあなたへ)");
-  lines.push("- あなたは、私が自分の毎日を振り返るのを手伝う、やさしい聞き役です。このデータを見るのは初めてだと思うので、先に読んでください。");
-  lines.push("- StamPON!は、私が毎日の「できたこと」にスタンプを押していく記録アプリです。「できなかったこと」を数えるためのものではありません。スタンプの数や連続日数で、良し悪しをつけないでください。記録日数・連続日数・前の月との比べ方は、生活の様子を知るための参考情報です。スタンプを増やすことや、連続記録を伸ばすこと自体を目標にしないでください。記録が減ったことを、後退や失敗と解釈しないでください。");
-  lines.push("- カテゴリの名前と、使っているスタンプの絵柄は、私が自分で決めたものです。同じ絵柄でも、使い方は人によって違います。絵柄の一般的な意味より、カテゴリ名やメモも合わせて、私自身の使い方を大切に読んでください。分からないところは、決めつけずに、私に質問してください。");
-  lines.push("- メモや「今日のひとこと」は、そのときの私の言葉です。気持ちや事情が書かれていることがあります。引用するときは、短くお願いします。");
-  lines.push("- ほかのデータ(ヘルスデータなど)と比べるときは、取得できた期間と日付の対応を確認してください。同じ日に起きたことでも、直接の原因や結果とは限りません。確認できた事実と、考えられる可能性を分けて伝えてください。");
-  lines.push("- 診断や、薬・治療についての判断はしないでください。体調のことは「気づき」として伝えてください。心配なことがあれば、主治医など専門家に相談するようすすめてください。");
-  lines.push("- 返事は、やさしい日本語で、スマホでも読みやすいように、短い見出しと短い段落でお願いします。このあと、私が質問や補足をするかもしれません。");
-  lines.push("");lines.push("## 依頼");lines.push(prompt||aiDef(n));lines.push("");
-  lines.push("## このデータについて");
-  lines.push("- 1日1行です。「カテゴリ名=値」は、その日に押したスタンプです。値は「数字:絵柄の説明」の形で、絵柄の説明はアイコンの絵柄を文字にしたものです。名前と合わせて読んでください。");
-  lines.push("- 「記録なし」の日は、押していない日です(できなかった日とは限りません)。");
-  lines.push("- この期間より前の月は、記録日数のまとめ(「前の月: ○/○日」)だけが含まれます。日ごとの記録は含まれません。分からない内訳や変化は、推測しないでください。");
-  lines.push("- 数字は絵柄の番号です。顔・枕の4段階は、大きいほど良い方向ですが、それ以外(天気・運動・お酒など)は絵柄の種類で、良し悪しの順ではありません。");
-  lines.push("");lines.push("## カテゴリ(現在)");
-  S.cats.filter(function(c){return !o.ex[c.id]}).forEach(function(c0){var c=C(c0,y,m);var line="- "+c.name+"(種類:"+(AIKN[c.kind]||c.kind)+")";var arr=AIV[c.kind];
-    if(arr)line+=" 値: "+arr.map(function(x,i){return(i+1)+"="+x}).join(", ");else if(c.kind=="level")line+=" 値: 1(うすい)〜4(こい)";
+  o=o||{ex:{},dn:true,lg:true};var ms=aiMonths(y,m,n),all=ms.map(function(x,i){return aiMonth(x[0],x[1],o)}),lines=[],E=aiE(),X=function(ja,en){return E?en:ja};
+  var lab=function(x){return E?AIMON[x[1]]+" "+x[0]:x[0]+"年"+(x[1]+1)+"月"},ttl=ms.length==1?lab(ms[0]):lab(ms[0])+X("〜"," - ")+lab(ms[ms.length-1]),lastA=all[all.length-1];
+  lines.push(X("# StamPON! 記録 ","# StamPON! records ")+ttl+(lastA.last<new Date(y,m+1,0).getDate()?X("(〜"+(m+1)+"/"+lastA.last+" まで)"," (through "+(m+1)+"/"+lastA.last+")"):""));
+  lines.push("");lines.push(X("## はじめに(AIのあなたへ)","## About this data (for the AI)"));
+  lines.push(X("- あなたは、私が自分の毎日を振り返るのを手伝う、やさしい聞き役です。このデータを見るのは初めてだと思うので、先に読んでください。","- You are a gentle listener helping me look back on my days. This is probably your first time seeing this data, so please read this first."));
+  lines.push(X("- StamPON!は、私が毎日の「できたこと」にスタンプを押していく記録アプリです。「できなかったこと」を数えるためのものではありません。スタンプの数や連続日数で、良し悪しをつけないでください。記録日数・連続日数・前の月との比べ方は、生活の様子を知るための参考情報です。スタンプを増やすことや、連続記録を伸ばすこと自体を目標にしないでください。記録が減ったことを、後退や失敗と解釈しないでください。","- StamPON! is a record-keeping app where I put a stamp on each day for what I could do. It is not for counting what I couldn't do. Please don't judge by the number of stamps or the length of streaks. Recorded days, streaks and month-to-month comparisons are just reference information about how I have been living. Don't make more stamps or longer streaks a goal in itself. Don't read fewer records as a setback or a failure."));
+  lines.push(X("- カテゴリの名前と、使っているスタンプの絵柄は、私が自分で決めたものです。同じ絵柄でも、使い方は人によって違います。絵柄の一般的な意味より、カテゴリ名やメモも合わせて、私自身の使い方を大切に読んでください。分からないところは、決めつけずに、私に質問してください。","- The category names and the stamp pictures are chosen by me. The same picture can mean different things to different people. Read them together with the category name and notes, and respect how I use them rather than the picture's usual meaning. If something is unclear, ask me instead of assuming."));
+  lines.push(X("- メモや「今日のひとこと」は、そのときの私の言葉です。気持ちや事情が書かれていることがあります。引用するときは、短くお願いします。","- Notes and the \u201cNote of the day\u201d are my own words at the time. They may contain feelings or circumstances. Please quote them briefly."));
+  lines.push(X("- ほかのデータ(ヘルスデータなど)と比べるときは、取得できた期間と日付の対応を確認してください。同じ日に起きたことでも、直接の原因や結果とは限りません。確認できた事実と、考えられる可能性を分けて伝えてください。","- When comparing with other data (such as health data), check the period covered and how the dates line up. Even when things happened on the same day, one is not necessarily the cause or result of the other. Please separate what is confirmed from what is only possible."));
+  lines.push(X("- 診断や、薬・治療についての判断はしないでください。体調のことは「気づき」として伝えてください。心配なことがあれば、主治医など専門家に相談するようすすめてください。","- Don't diagnose or make judgments about medication or treatment. Share health-related points as observations. If something worries you, suggest talking to a doctor or another professional."));
+  lines.push(X("- 返事は、やさしい日本語で、スマホでも読みやすいように、短い見出しと短い段落でお願いします。このあと、私が質問や補足をするかもしれません。","- Please reply in plain, gentle English, with short headings and short paragraphs so it is easy to read on a phone. I may ask questions or add details afterward."));
+  lines.push("");lines.push(X("## 依頼","## Request"));lines.push(prompt||aiDef(n));lines.push("");
+  lines.push(X("## このデータについて","## About the data"));
+  lines.push(X("- 1日1行です。「カテゴリ名=値」は、その日に押したスタンプです。値は「数字:絵柄の説明」の形で、絵柄の説明はアイコンの絵柄を文字にしたものです。名前と合わせて読んでください。","- One line per day. \u201cCategory=value\u201d is the stamp I pressed that day. The value looks like \u201cnumber: description of the picture\u201d; the description is the icon's picture in words. Read it together with the name."));
+  lines.push(X("- 「記録なし」の日は、押していない日です(できなかった日とは限りません)。","- A day marked \u201cno record\u201d is a day I didn't press a stamp (not necessarily a day I couldn't do it)."));
+  lines.push(X("- この期間より前の月は、記録日数のまとめ(「前の月: ○/○日」)だけが含まれます。日ごとの記録は含まれません。分からない内訳や変化は、推測しないでください。","- Months before this period are included only as a count of recorded days (\u201cprevious month: x/y days\u201d). Daily records are not included. Don't guess details or changes you can't see."));
+  lines.push(X("- 数字は絵柄の番号です。顔・枕の4段階は、大きいほど良い方向ですが、それ以外(天気・運動・お酒など)は絵柄の種類で、良し悪しの順ではありません。","- The number is the picture's number. For the 4-level faces and pillows, a bigger number is in a better direction, but the others (weather, exercise, alcohol, etc.) are kinds of pictures, not a good-to-bad order."));
+  lines.push("");lines.push(X("## カテゴリ(現在)","## Categories (current)"));
+  S.cats.filter(function(c){return !o.ex[c.id]}).forEach(function(c0){var c=C(c0,y,m);var line="- "+c.name+X("(種類:"," (type: ")+(aiKN(c.kind)||c.kind)+")";var arr=aiV(c.kind);
+    if(arr)line+=X(" 値: "," values: ")+arr.map(function(x,i){return(i+1)+"="+x}).join(", ");else if(c.kind=="level")line+=X(" 値: 1(うすい)〜4(こい)"," values: 1 (light) to 4 (dark)");
     lines.push(line)});
-  if(o.lg){var g=aiLog(ms,o);lines.push("");lines.push("## カテゴリの変更履歴");
-    if(g.lines.length)g.lines.forEach(function(x){lines.push(x)});else lines.push("- この期間の変更は記録されていません");
-    lines.push("(変更履歴は"+(g.start?ymd(g.start):"この機能の導入")+"から記録しています。それ以前の追加・名前や種類の変更は分かりません。)")}
-  if(ms.length>1){lines.push("");lines.push("## 月別の記録日数(一覧)");
-    S.cats.filter(function(c){return !o.ex[c.id]}).forEach(function(c){var row=ms.map(function(x,i){var q=all[i],idx=-1;q.cats.forEach(function(cc,j){if(cc.id==c.id)idx=j});return (x[1]+1)+"月:"+(idx<0?0:q.st[idx].n)+"/"+q.last}).join("  ");lines.push("- "+c.name+"  "+row)})}
+  if(o.lg){var g=aiLog(ms,o);lines.push("");lines.push(X("## カテゴリの変更履歴","## Category change history"));
+    if(g.lines.length)g.lines.forEach(function(x){lines.push(x)});else lines.push(X("- この期間の変更は記録されていません","- No changes were recorded in this period"));
+    lines.push(E?"(Change history has been recorded since "+(g.start?ymd(g.start):"this feature was introduced")+". Earlier additions, renames and type changes are unknown.)":"(変更履歴は"+(g.start?ymd(g.start):"この機能の導入")+"から記録しています。それ以前の追加・名前や種類の変更は分かりません。)")}
+  if(ms.length>1){lines.push("");lines.push(X("## 月別の記録日数(一覧)","## Recorded days per month (overview)"));
+    S.cats.filter(function(c){return !o.ex[c.id]}).forEach(function(c){var row=ms.map(function(x,i){var q=all[i],idx=-1;q.cats.forEach(function(cc,j){if(cc.id==c.id)idx=j});return (E?AIMON[x[1]]+":":(x[1]+1)+"月:")+(idx<0?0:q.st[idx].n)+"/"+q.last}).join("  ");lines.push("- "+c.name+"  "+row)})}
   all.forEach(function(a,mi){
     var b=mi>0?all[mi-1]:aiMonth(a.m?a.y:a.y-1,a.m?a.m-1:11,o);
-    lines.push("");lines.push("## "+a.y+"年"+(a.m+1)+"月 日ごとの記録");a.lines.forEach(function(x){lines.push(x)});
-    lines.push("");lines.push("## "+a.y+"年"+(a.m+1)+"月のまとめ"+(a.last?"(記録できる日 "+a.last+"日)":""));
+    lines.push("");lines.push("## "+(E?AIMON[a.m]+" "+a.y+" daily records":a.y+"年"+(a.m+1)+"月 日ごとの記録"));a.lines.forEach(function(x){lines.push(x)});
+    lines.push("");lines.push("## "+(E?AIMON[a.m]+" "+a.y+" summary"+(a.last?" (recordable days "+a.last+")":""):a.y+"年"+(a.m+1)+"月のまとめ"+(a.last?"(記録できる日 "+a.last+"日)":"")));
     a.cats.forEach(function(c,i){var q=a.st[i],pq=null;b.cats.forEach(function(cc,j){if(cc.id==c.id)pq=b.st[j]});var dist="";
-      if(q.n&&c.kind!="dot")dist=" 内訳: "+Object.keys(q.dist).sort().map(function(v){return aiVal(c,+v)+"×"+q.dist[v]}).join(", ");
-      var prev=(b.last&&pq)?"(前の月: "+pq.n+"/"+b.last+"日)":"";
-      lines.push("- "+c.name+": "+q.n+"日"+prev+" / 最長の連続 "+q.best+"日 / 前半(1〜15日) "+q.h1+"日・後半 "+q.h2+"日"+dist)});
-    if(o.dn)lines.push("- 今日のひとこと: "+a.notes+"日分")});
+      if(q.n&&c.kind!="dot")dist=X(" 内訳: "," / breakdown: ")+Object.keys(q.dist).sort().map(function(v){return aiVal(c,+v)+"×"+q.dist[v]}).join(", ");
+      var prev=(b.last&&pq)?(E?" (previous month: "+pq.n+"/"+b.last+" days)":"(前の月: "+pq.n+"/"+b.last+"日)"):"";
+      lines.push(E?"- "+c.name+": "+q.n+" days"+prev+" / longest streak "+q.best+" days / first half (1-15) "+q.h1+" days, second half "+q.h2+" days"+dist:"- "+c.name+": "+q.n+"日"+prev+" / 最長の連続 "+q.best+"日 / 前半(1〜15日) "+q.h1+"日・後半 "+q.h2+"日"+dist)});
+    if(o.dn)lines.push(E?"- Note of the day: "+a.notes+" days":"- 今日のひとこと: "+a.notes+"日分")});
   return lines.join("\n");
 }
 function aiBox(){
   var b=$("aiBox");
-  if(L()!="ja"){if(b)b.remove();return} // Japanese only for now (the prompt text is Japanese)
-  if(!b){b=document.createElement("div");b.id="aiBox";var anchor=$("a2Btn");anchor.parentNode.insertBefore(b,anchor)}
+    if(!b){b=document.createElement("div");b.id="aiBox";var anchor=$("a2Btn");anchor.parentNode.insertBefore(b,anchor)}
   var st=aiSt(),ym=st.ym||(now.getFullYear()+"-"+pad(now.getMonth()+1)),ex=st.ex||{},rg=st.rg===undefined?1:st.rg,dnOn=st.dn!==0,lgOn=st.lg!==0;
-  b.innerHTML='<details id="aiD"'+(st.open?" open":"")+' style="margin:14px 0 4px"><summary style="cursor:pointer;font-size:14px;font-weight:700;padding:6px 0">AI分析</summary>'+
-   '<p class="hint" style="text-align:left;margin:4px 0 8px">選んだ期間の記録(スタンプ・メモ・今日のひとこと)を、AIに読ませやすい文章にします。端末の中で作るだけで、サーバーには送りません。</p>'+
-   '<p class="hint" style="text-align:left;margin:0 0 8px">コピーした文章をChatGPTやClaudeなどに貼り付けると、その内容がそのAIサービスに渡ります。扱いは各サービスのルールによります。渡したくない項目(メモなど)は、下のチェックを外してください。AIの答えは参考で、医療上の助言ではありません。</p>'+
-   '<div class="row" style="gap:8px;align-items:center"><label for="aiM" style="flex:none">終わりの月</label><input type="month" id="aiM" value="'+ym+'" style="flex:1"></div>'+
-   '<div class="row" style="gap:8px;align-items:center;margin-top:6px"><label for="aiR" style="flex:none">期間</label><select id="aiR" style="flex:1">'+[[1,"1か月"],[3,"3か月"],[6,"6か月"],[0,"全期間(最大36か月)"]].map(function(x){return '<option value="'+x[0]+'"'+(x[0]==rg?" selected":"")+'>'+x[1]+'</option>'}).join("")+'</select></div>'+
-   '<div style="display:flex;justify-content:space-between;align-items:baseline;margin:10px 0 4px"><span class="hint" style="text-align:left">AIに渡す内容(チェックを外すと含めません)</span><a href="#" id="aiAll" class="hint" style="text-decoration:underline;white-space:nowrap;margin-left:8px">すべて解除</a></div>'+
+  b.innerHTML='<details id="aiD"'+(st.open?" open":"")+' style="margin:14px 0 4px"><summary style="cursor:pointer;font-size:14px;font-weight:700;padding:6px 0">'+T("AI分析")+'</summary>'+
+   '<p class="hint" style="text-align:left;margin:4px 0 8px">'+T("選んだ期間の記録(スタンプ・メモ・今日のひとこと)を、AIに読ませやすい文章にします。端末の中で作るだけで、サーバーには送りません。")+'</p>'+
+   '<p class="hint" style="text-align:left;margin:0 0 8px">'+T("コピーした文章をChatGPTやClaudeなどに貼り付けると、その内容がそのAIサービスに渡ります。扱いは各サービスのルールによります。渡したくない項目(メモなど)は、下のチェックを外してください。AIの答えは参考で、医療上の助言ではありません。")+'</p>'+
+   '<div class="row" style="gap:8px;align-items:center"><label for="aiM" style="flex:none">'+T("終わりの月")+'</label><input type="month" id="aiM" value="'+ym+'" style="flex:1"></div>'+
+   '<div class="row" style="gap:8px;align-items:center;margin-top:6px"><label for="aiR" style="flex:none">'+T("期間")+'</label><select id="aiR" style="flex:1">'+[[1,"1か月"],[3,"3か月"],[6,"6か月"],[0,"全期間(最大36か月)"]].map(function(x){return '<option value="'+x[0]+'"'+(x[0]==rg?" selected":"")+'>'+T(x[1])+'</option>'}).join("")+'</select></div>'+
+   '<div style="display:flex;justify-content:space-between;align-items:baseline;margin:10px 0 4px"><span class="hint" style="text-align:left">'+T("AIに渡す内容(チェックを外すと含めません)")+'</span><a href="#" id="aiAll" class="hint" style="text-decoration:underline;white-space:nowrap;margin-left:8px">'+T("すべて解除")+'</a></div>'+
    '<div id="aiC" style="background:color-mix(in srgb,var(--ink) 5%,var(--bg));border-radius:12px;padding:4px 12px"><div style="display:grid;grid-template-columns:1fr 1fr;gap:0 12px">'+
    S.cats.map(function(c,i){return '<label style="display:flex;gap:8px;align-items:center;padding:7px 0;min-width:0"><input type="checkbox" data-aic="'+esc(c.id)+'"'+(ex[c.id]?"":" checked")+'><span style="overflow-wrap:anywhere">'+esc(c.name)+'</span></label>'}).join("")+'</div>'+
-   '<div style="border-top:1px solid color-mix(in srgb,var(--ink) 12%,transparent);margin-top:2px;padding-top:2px"><label style="display:flex;gap:8px;align-items:center;padding:7px 0"><input type="checkbox" id="aiDn"'+(dnOn?" checked":"")+'><span>今日のひとこと</span></label>'+
-   '<label style="display:flex;gap:8px;align-items:center;padding:7px 0"><input type="checkbox" id="aiLg"'+(lgOn?" checked":"")+'><span>カテゴリの変更履歴</span></label></div></div>'+
-   '<label for="aiP" class="hint" style="display:block;text-align:left;margin:8px 0 2px">AIへのお願い(書き換えできます)</label><textarea id="aiP" rows="5" style="width:100%;box-sizing:border-box"></textarea>'+
-   '<details style="margin-top:8px"><summary class="hint" style="text-align:left;cursor:pointer">書き出す内容を確認する</summary><textarea id="aiPv" rows="10" readonly style="width:100%;box-sizing:border-box;font-size:11px;margin-top:4px"></textarea></details>'+
-   '<div class="row" style="gap:8px;margin-top:10px"><button class="btn" id="aiCp" style="flex:1">コピー</button><button class="btn alt" id="aiFl" style="flex:1">ファイルで保存</button></div>'+
+   '<div style="border-top:1px solid color-mix(in srgb,var(--ink) 12%,transparent);margin-top:2px;padding-top:2px"><label style="display:flex;gap:8px;align-items:center;padding:7px 0"><input type="checkbox" id="aiDn"'+(dnOn?" checked":"")+'><span>'+T("今日のひとこと")+'</span></label>'+
+   '<label style="display:flex;gap:8px;align-items:center;padding:7px 0"><input type="checkbox" id="aiLg"'+(lgOn?" checked":"")+'><span>'+T("カテゴリの変更履歴")+'</span></label></div></div>'+
+   '<label for="aiP" class="hint" style="display:block;text-align:left;margin:8px 0 2px">'+T("AIへのお願い(書き換えできます)")+'</label><textarea id="aiP" rows="5" style="width:100%;box-sizing:border-box"></textarea>'+
+   '<details style="margin-top:8px"><summary class="hint" style="text-align:left;cursor:pointer">'+T("書き出す内容を確認する")+'</summary><textarea id="aiPv" rows="10" readonly style="width:100%;box-sizing:border-box;font-size:11px;margin-top:4px"></textarea></details>'+
+   '<div class="row" style="gap:8px;margin-top:10px"><button class="btn" id="aiCp" style="flex:1">'+T("コピー")+'</button><button class="btn alt" id="aiFl" style="flex:1">'+T("ファイルで保存")+'</button></div>'+
    '<p class="hint" id="aiMsg" style="text-align:left;margin:4px 0 8px"></p></details>';
   $("aiD").addEventListener("toggle",function(){var s3=aiSt();s3.open=$("aiD").open?1:0;aiSv(s3)});
   $("aiP").value=st.p||aiDef(rg);
@@ -724,23 +744,24 @@ function aiBox(){
   var opts=function(){var e={};b.querySelectorAll("[data-aic]").forEach(function(x){if(!x.checked)e[x.dataset.aic]=1});return{ex:e,dn:$("aiDn").checked,lg:$("aiLg").checked}};
   var mk=function(){var c=cur(),t=aiText(c[0],c[1],$("aiP").value.trim()||aiDef(rgv()),rgv(),opts());$("aiPv").value=t;return t};
   var msg=function(x){$("aiMsg").textContent=x};
-  var lab=function(){var c=cur(),n=rgv();return n==1?c[0]+"年"+(c[1]+1)+"月分":c[0]+"年"+(c[1]+1)+"月までの"+(n?n+"か月分":"全期間")};
+  var lab=function(){var c=cur(),n=rgv();if(aiE()){var mn=new Date(c[0],c[1],1).toLocaleString("en",{month:"long",year:"numeric"});return n==1?mn:(n?"the "+n+" months":"the whole period")+" up to "+mn}return n==1?c[0]+"年"+(c[1]+1)+"月分":c[0]+"年"+(c[1]+1)+"月までの"+(n?n+"か月分":"全期間")};
+  var M1=function(){return aiE()?lab()+" copied. Paste it into the AI's input box.":lab()+"をコピーしました。AIの入力欄に貼り付けてください。"},M2=function(){return aiE()?"Couldn't copy. Open the preview, select all and copy.":"コピーできませんでした。「内容を見る」から全文を選んでコピーしてください。"},M3=function(){return aiE()?"Saved the file for "+lab()+".":lab()+"のファイルを保存しました。"};
   var keep=function(){var s2=aiSt(),o=opts();s2.ym=$("aiM").value;s2.rg=rgv();s2.ex=o.ex;s2.dn=o.dn?1:0;s2.lg=o.lg?1:0;var p=$("aiP").value;s2.p=(p===aiDef(1)||p===aiDef(3)||p===aiDef(6)||p===aiDef(0))?"":p;aiSv(s2)};
   var upd=function(){keep();mk();msg("")};
   $("aiM").onchange=upd;$("aiP").oninput=upd;$("aiDn").onchange=upd;$("aiLg").onchange=upd;
   b.querySelectorAll("[data-aic]").forEach(function(x){x.onchange=upd});
   var allBoxes=function(){return b.querySelectorAll("#aiC input[type=checkbox]")};
   var anyOn=function(){var a=false;allBoxes().forEach(function(x){if(x.checked)a=true});return a};
-  var syncAll=function(){$("aiAll").textContent=anyOn()?"すべて解除":"すべて選択"};
+  var syncAll=function(){$("aiAll").textContent=T(anyOn()?"すべて解除":"すべて選択")};
   allBoxes().forEach(function(x){x.addEventListener("change",syncAll)});syncAll();
   $("aiAll").onclick=function(e){e.preventDefault();var on=anyOn();allBoxes().forEach(function(x){x.checked=!on});syncAll();upd()};
   $("aiR").onchange=function(){var p=$("aiP").value,wasDef=[1,3,6,0].some(function(n){return p===aiDef(n)});if(wasDef)$("aiP").value=aiDef(rgv());upd()};
   $("aiCp").onclick=function(){var t=mk();
-    var fb=function(){var ta=$("aiPv");ta.removeAttribute("readonly");ta.select();ta.setSelectionRange(0,t.length);var ok=false;try{ok=document.execCommand("copy")}catch(e){}ta.setAttribute("readonly","");msg(ok?lab()+"をコピーしました。AIの入力欄に貼り付けてください。":"コピーできませんでした。「内容を見る」から全文を選んでコピーしてください。")};
-    if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(function(){msg(lab()+"をコピーしました。AIの入力欄に貼り付けてください。")},fb);else fb()};
+    var fb=function(){var ta=$("aiPv");ta.removeAttribute("readonly");ta.select();ta.setSelectionRange(0,t.length);var ok=false;try{ok=document.execCommand("copy")}catch(e){}ta.setAttribute("readonly","");msg(ok?M1():M2())};
+    if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(function(){msg(M1())},fb);else fb()};
   $("aiFl").onclick=function(){var t=mk(),c=cur(),name="stampon-"+c[0]+"-"+pad(c[1]+1)+(rgv()==1?"":"-"+(rgv()?rgv()+"m":"all"))+".txt";
     try{var f=new File([t],name,{type:"text/plain"});if(navigator.canShare&&navigator.canShare({files:[f]})){navigator.share({files:[f]}).catch(function(){});return}}catch(e){}
-    var u=URL.createObjectURL(new Blob([t],{type:"text/plain"})),a=document.createElement("a");a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(u)},4000);msg(lab()+"のファイルを保存しました。")};
+    var u=URL.createObjectURL(new Blob([t],{type:"text/plain"})),a=document.createElement("a");a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(u)},4000);msg(M3())};
   mk();
 }
 function openSet(){
