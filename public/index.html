@@ -708,13 +708,15 @@ function aiBox(){
    '<p class="hint" style="text-align:left;margin:0 0 8px">コピーした文章をChatGPTやClaudeなどに貼り付けると、その内容がそのAIサービスに渡ります。扱いは各サービスのルールによります。渡したくない項目(メモなど)は、下のチェックを外してください。AIの答えは参考で、医療上の助言ではありません。</p>'+
    '<div class="row" style="gap:8px;align-items:center"><label for="aiM" style="flex:none">終わりの月</label><input type="month" id="aiM" value="'+ym+'" style="flex:1"></div>'+
    '<div class="row" style="gap:8px;align-items:center;margin-top:6px"><label for="aiR" style="flex:none">期間</label><select id="aiR" style="flex:1">'+[[1,"1か月"],[3,"3か月"],[6,"6か月"],[0,"全期間(最大36か月)"]].map(function(x){return '<option value="'+x[0]+'"'+(x[0]==rg?" selected":"")+'>'+x[1]+'</option>'}).join("")+'</select></div>'+
-   '<p class="hint" style="text-align:left;margin:10px 0 2px">AIに渡す内容(チェックを外すと含めません)</p><div id="aiC">'+
-   S.cats.map(function(c,i){return '<label style="display:flex;gap:8px;align-items:center;padding:3px 0"><input type="checkbox" data-aic="'+esc(c.id)+'"'+(ex[c.id]?"":" checked")+'><span>'+esc(c.name)+'</span></label>'}).join("")+
-   '<label style="display:flex;gap:8px;align-items:center;padding:3px 0"><input type="checkbox" id="aiDn"'+(dnOn?" checked":"")+'><span>今日のひとこと</span></label>'+
-   '<label style="display:flex;gap:8px;align-items:center;padding:3px 0"><input type="checkbox" id="aiLg"'+(lgOn?" checked":"")+'><span>カテゴリの変更履歴</span></label></div>'+
+   '<div style="display:flex;justify-content:space-between;align-items:baseline;margin:10px 0 4px"><span class="hint" style="text-align:left">AIに渡す内容(チェックを外すと含めません)</span><a href="#" id="aiAll" class="hint" style="text-decoration:underline;white-space:nowrap;margin-left:8px">すべて解除</a></div>'+
+   '<div id="aiC" style="background:color-mix(in srgb,var(--ink) 5%,var(--bg));border-radius:12px;padding:4px 12px"><div style="display:grid;grid-template-columns:1fr 1fr;gap:0 12px">'+
+   S.cats.map(function(c,i){return '<label style="display:flex;gap:8px;align-items:center;padding:7px 0;min-width:0"><input type="checkbox" data-aic="'+esc(c.id)+'"'+(ex[c.id]?"":" checked")+'><span style="overflow-wrap:anywhere">'+esc(c.name)+'</span></label>'}).join("")+'</div>'+
+   '<div style="border-top:1px solid color-mix(in srgb,var(--ink) 12%,transparent);margin-top:2px;padding-top:2px"><label style="display:flex;gap:8px;align-items:center;padding:7px 0"><input type="checkbox" id="aiDn"'+(dnOn?" checked":"")+'><span>今日のひとこと</span></label>'+
+   '<label style="display:flex;gap:8px;align-items:center;padding:7px 0"><input type="checkbox" id="aiLg"'+(lgOn?" checked":"")+'><span>カテゴリの変更履歴</span></label></div></div>'+
    '<label for="aiP" class="hint" style="display:block;text-align:left;margin:8px 0 2px">AIへのお願い(書き換えできます)</label><textarea id="aiP" rows="5" style="width:100%;box-sizing:border-box"></textarea>'+
-   '<div class="row" style="gap:8px;margin-top:8px"><button class="btn alt" id="aiCp" style="flex:1">コピー</button><button class="btn alt" id="aiFl" style="flex:1">ファイルで保存</button></div>'+
-   '<p class="hint" id="aiMsg" style="text-align:left;margin:4px 0 8px"></p><details><summary class="hint" style="text-align:left">内容を見る</summary><textarea id="aiPv" rows="10" readonly style="width:100%;box-sizing:border-box;font-size:11px"></textarea></details></details>';
+   '<details style="margin-top:8px"><summary class="hint" style="text-align:left;cursor:pointer">書き出す内容を確認する</summary><textarea id="aiPv" rows="10" readonly style="width:100%;box-sizing:border-box;font-size:11px;margin-top:4px"></textarea></details>'+
+   '<div class="row" style="gap:8px;margin-top:10px"><button class="btn" id="aiCp" style="flex:1">コピー</button><button class="btn alt" id="aiFl" style="flex:1">ファイルで保存</button></div>'+
+   '<p class="hint" id="aiMsg" style="text-align:left;margin:4px 0 8px"></p></details>';
   $("aiD").addEventListener("toggle",function(){var s3=aiSt();s3.open=$("aiD").open?1:0;aiSv(s3)});
   $("aiP").value=st.p||aiDef(rg);
   var cur=function(){var v=$("aiM").value||ym,p=v.split("-");return[+p[0],+p[1]-1]};
@@ -727,6 +729,11 @@ function aiBox(){
   var upd=function(){keep();mk();msg("")};
   $("aiM").onchange=upd;$("aiP").oninput=upd;$("aiDn").onchange=upd;$("aiLg").onchange=upd;
   b.querySelectorAll("[data-aic]").forEach(function(x){x.onchange=upd});
+  var allBoxes=function(){return b.querySelectorAll("#aiC input[type=checkbox]")};
+  var anyOn=function(){var a=false;allBoxes().forEach(function(x){if(x.checked)a=true});return a};
+  var syncAll=function(){$("aiAll").textContent=anyOn()?"すべて解除":"すべて選択"};
+  allBoxes().forEach(function(x){x.addEventListener("change",syncAll)});syncAll();
+  $("aiAll").onclick=function(e){e.preventDefault();var on=anyOn();allBoxes().forEach(function(x){x.checked=!on});syncAll();upd()};
   $("aiR").onchange=function(){var p=$("aiP").value,wasDef=[1,3,6,0].some(function(n){return p===aiDef(n)});if(wasDef)$("aiP").value=aiDef(rgv());upd()};
   $("aiCp").onclick=function(){var t=mk();
     var fb=function(){var ta=$("aiPv");ta.removeAttribute("readonly");ta.select();ta.setSelectionRange(0,t.length);var ok=false;try{ok=document.execCommand("copy")}catch(e){}ta.setAttribute("readonly","");msg(ok?lab()+"をコピーしました。AIの入力欄に貼り付けてください。":"コピーできませんでした。「内容を見る」から全文を選んでコピーしてください。")};
