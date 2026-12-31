@@ -631,7 +631,7 @@ var AIV={weather:["晴れ(太陽)","にじ(おだやか)","くもり時々晴れ
  food:["サラダ","魚","肉","パン","チーズ","ケーキ","コーヒー"]};
 var AIKN={dot:"スタンプ(押した=1)",level:"濃さ4段階",weather:"天気・気分",rating:"4段階(顔)",pillow:"4段階(枕・睡眠)",sport:"運動",alcohol:"お酒",meds:"薬",hanamaru:"よくできました",selfcare:"セルフケア",hobby:"趣味",food:"食べ物"};
 var AIWD=["日","月","火","水","木","金","土"];
-function aiDef(n){var span=n==1?"1か月分":(n?n+"か月分":"全期間");return "以下は、StamPON!(習慣と体調の記録アプリ)の"+span+"の記録です。点数づけや批判はせず、「できたこと」に注目して読んでください。\n1. "+(n==1?"前の月より増えたこと・続いたこと":"月ごとの変化(増えたこと・続いたこと)")+"\n2. スタンプ・メモ・ひとことから読み取れる、気分や体調と行動のつながり\n3. 次の月に無理なく試せる小さな工夫を1〜3個\nをやさしい言葉で教えてください。ヘルスデータなど、ほかに手元のデータがあれば、同じ日付どおしで突き合わせてください。"}
+function aiDef(n){var span=n==1?"1か月分":(n?n+"か月分":"全期間");return "以下は、StamPON!(習慣と体調の記録アプリ)の"+span+"の記録です。点数づけや批判はせず、「できたこと」に注目して読んでください。\n1. "+(n==1?"前の月より増えたこと・続いたこと":"月ごとの変化(増えたこと・続いたこと)")+"\n2. スタンプ・メモ・ひとことから読み取れる、気分や体調と行動のつながり\n3. 次の月に無理なく試せる小さな工夫を1〜3個\nをやさしい言葉で教えてください。最後に、私が自分の毎日をもう少し振り返れるような質問を1〜3個ください。ヘルスデータなど、ほかに手元のデータがあれば、同じ日付どおしで突き合わせてください。"}
 function aiSt(){try{return JSON.parse(localStorage.getItem(AIK))||{}}catch(e){return{}}}
 function aiSv(o){try{localStorage.setItem(AIK,JSON.stringify(o))}catch(e){}}
 function aiVal(c,v){if(c.kind=="dot")return"あり";if(c.kind=="level")return"濃さ"+v;var a=AIV[c.kind];return v+":"+((a&&a[v-1])||"")}
@@ -664,6 +664,13 @@ function aiText(y,m,prompt,n,o){
   o=o||{ex:{},dn:true,lg:true};var ms=aiMonths(y,m,n),all=ms.map(function(x,i){return aiMonth(x[0],x[1],o)}),lines=[];
   var lab=function(x){return x[0]+"年"+(x[1]+1)+"月"},ttl=ms.length==1?lab(ms[0]):lab(ms[0])+"〜"+lab(ms[ms.length-1]),lastA=all[all.length-1];
   lines.push("# StamPON! 記録 "+ttl+(lastA.last<new Date(y,m+1,0).getDate()?"(〜"+(m+1)+"/"+lastA.last+" まで)":""));
+  lines.push("");lines.push("## はじめに(AIのあなたへ)");
+  lines.push("- あなたは、私が自分の毎日を振り返るのを手伝う、やさしい聞き役です。このデータを見るのは初めてだと思うので、先に読んでください。");
+  lines.push("- StamPON!は、私が毎日の「できたこと」にスタンプを押していく記録アプリです。「できなかったこと」を数えるためのものではありません。スタンプの数や連続日数で、良し悪しをつけないでください。");
+  lines.push("- カテゴリの名前と、使っているスタンプの絵柄は、私が自分で決めたものです。名前だけでは意味がはっきりしないものもあります。分からないところは、決めつけずに、私に質問してください。");
+  lines.push("- メモや「今日のひとこと」は、そのときの私の言葉です。気持ちや事情が書かれていることがあります。引用するときは、短くお願いします。");
+  lines.push("- 診断や、薬・治療についての判断はしないでください。体調のことは「気づき」として伝えてください。心配なことがあれば、主治医など専門家に相談するようすすめてください。");
+  lines.push("- 返事は、やさしい日本語で、スマホでも読みやすいように、短い見出しと短い段落でお願いします。このあと、私が質問や補足をするかもしれません。");
   lines.push("");lines.push("## 依頼");lines.push(prompt||aiDef(n));lines.push("");
   lines.push("## このデータについて");
   lines.push("- 1日1行です。「カテゴリ名=値」は、その日に押したスタンプです。値は「数字:絵柄の説明」の形で、絵柄の説明はアイコンの絵柄を文字にしたものです。名前と合わせて読んでください。");
